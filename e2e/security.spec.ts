@@ -23,7 +23,7 @@ test('un Developer no accede a los valores de Production', async ({ page, browse
   const environment = `${projectPath(page)}/environments/${page.url().split('/').at(-1)}`;
   await call(page, 'POST', `${environment}/variables`, { name: 'API_KEY', value: 'valor-marcador', isSensitive: false });
   await call(page, 'POST', `${projectPath(page)}/invitations`, { email, role: 'DEVELOPER' });
-  await developer.goto(await mailLink(email, 'Invitación al proyecto'));
+  await developer.goto(await mailLink(email, 'Invitación a un proyecto'));
   await developer.getByRole('button', { name: 'Aceptar invitación' }).click();
   await developer.getByLabel('Entorno').selectOption('Production');
   await developer.getByRole('button', { name: 'API_KEY', exact: true }).click();

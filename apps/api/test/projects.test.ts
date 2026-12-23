@@ -71,6 +71,18 @@ test('T-PRJ-02: una invitación caducada, revocada o de alguien sin permiso no s
   expectError(await accept(), 400, 'INVALID_TOKEN');
 });
 
+test('T-PRJ-02: las invitaciones no sirven para enviar spam', async () => {
+  const owner = await s.signUp();
+  const p = (await owner.post('/projects', { name: 'texto-del-spammer' })).body.id;
+  const send = (email: string) => owner.post(`/projects/${p}/invitations`, { email, role: 'VIEWER' });
+  const emails = Array.from({ length: 5 }, () => `${randomUUID()}@zenv.test`);
+  for (const email of emails) expect((await send(email)).status).toBe(201);
+  expectError(await send(`${randomUUID()}@zenv.test`), 429, 'RATE_LIMITED');
+  const received = () => s.mails.filter((m) => emails.includes(m.to));
+  await expect.poll(() => received().length).toBe(5);
+  expect(JSON.stringify(received())).not.toContain('texto-del-spammer');
+});
+
 test('T-PRJ-02: transferir deja un único Owner', async () => {
   const owner = await s.signUp();
   const p = await createProject(owner);

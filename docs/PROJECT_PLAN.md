@@ -219,6 +219,7 @@ Se exige haber introducido la contraseña en los últimos 10 minutos (el login c
 | Registro, recuperación y reenvío | 5 por hora | IP y correo |
 | Revelar valores | 60 por minuto | Usuario |
 | Importar, exportar y duplicar | 10 por minuto | Usuario |
+| Invitar | 5 al día | Usuario |
 
 Los contadores están en memoria: bastan para una instancia y se reinician con el proceso. El límite por cuenta permite que un tercero bloquee temporalmente el login de otra persona; se acepta porque dura 15 minutos y la recuperación sigue disponible.
 

@@ -19,7 +19,8 @@ import { audit } from '../audit/index.ts';
 import { hashToken, invalidToken, newToken } from '../auth/index.ts';
 import { AccessDenied } from './authorize.ts';
 
-const INVITATION_MS = 7 * 24 * 3600_000;
+const DAY = 24 * 3600_000;
+const INVITATION_MS = 7 * DAY;
 const memberParams = z.object({ userId: z.uuid() });
 const pending = { acceptedAt: null, revokedAt: null };
 
@@ -97,7 +98,7 @@ export function memberRoutes(deps: Deps, routes: Routes) {
   routes.inProject(
     {
       method: 'post', path: '/projects/:p/invitations', action: 'member.manage', body: inviteSchema, status: 201,
-      limits: [limitPerUser(3600_000, 30)],
+      limits: [limitPerUser(DAY, 5)],
     },
     async ({ tx, access, body, session, meta, afterCommit }) => {
       const { projectId } = access;
@@ -119,12 +120,11 @@ export function memberRoutes(deps: Deps, routes: Routes) {
       if (!count) throw new HttpError(409, 'ALREADY_INVITED', 'Ya hay una invitación pendiente para ese correo');
       await audit(tx, { action: 'member.invited', meta, actorId: session.userId, projectId, target: { type: 'invitation', id }, metadata: { role } });
 
-      const project = await tx.project.findUniqueOrThrow({ where: { id: projectId } });
       afterCommit(() =>
         sendInBackground(mailer, logger, {
           to: email,
-          // Sin saltos de línea: el nombre lo escribe un usuario y va en una cabecera.
-          subject: `Invitación al proyecto ${project.name.replace(/\s+/g, ' ')} en Zenv`,
+          // Sin el nombre del proyecto: quien invita podría usarlo para enviar spam.
+          subject: 'Invitación a un proyecto en Zenv',
           text: `Te han invitado a un proyecto en Zenv. Entra con este correo y abre el enlace:\n\n${config.appOrigin}/invitacion#token=${token}\n\nCaduca en 7 días. Si no esperabas esta invitación, ignórala.\n`,
         }),
       );

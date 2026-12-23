@@ -15,7 +15,7 @@ test('crear un proyecto, invitar y eliminar', async ({ page, browser }) => {
   await page.getByRole('button', { name: 'Enviar invitación' }).click();
   await expect(page.getByRole('list', { name: 'Invitaciones pendientes' })).toContainText(guestEmail);
 
-  await guest.goto(await mailLink(guestEmail, 'Invitación al proyecto'));
+  await guest.goto(await mailLink(guestEmail, 'Invitación a un proyecto'));
   await guest.getByRole('button', { name: 'Aceptar invitación' }).click();
   await guest.getByRole('link', { name: 'Miembros' }).click();
   await expect(guest.getByRole('row', { name: /Luis/ })).toContainText('Developer');
