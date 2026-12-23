@@ -1,8 +1,14 @@
 # Zenv
 
-Gestión de variables de entorno por proyecto y entorno, con los valores cifrados. En desarrollo: aún no guarda secretos.
+Gestión de variables de entorno por proyecto y entorno (Development, Staging, Production), con todos los valores cifrados.
 
-Diseño completo en [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
+- Roles por proyecto y entornos protegidos, que piden la contraseña de nuevo para leer sus valores.
+- Cifrado AES-256-GCM con una clave por proyecto y una clave maestra fuera de la base de datos. Ambas se pueden rotar.
+- Historial de versiones cifrado, auditoría de cada lectura y cambio, comparador de entornos, e importación y exportación de `.env`.
+
+Diseño y decisiones en [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md). Instalación, copias y rotación de claves en [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
+**Límites conocidos:** no tiene MFA, y quien controle el servidor puede leer los valores. No ha pasado una auditoría de seguridad externa.
 
 ## Desarrollo
 
@@ -37,5 +43,5 @@ pnpm lint
 pnpm typecheck
 pnpm test         # necesita pnpm db:up
 pnpm build
-pnpm test:e2e     # necesita pnpm build
+pnpm test:e2e     # necesita pnpm build y pnpm exec playwright install
 ```

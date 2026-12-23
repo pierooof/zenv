@@ -1,0 +1,121 @@
+# Producción. Se usa a través de deploy/zenv.sh; ver docs/RUNBOOK.md.
+name: zenv
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+  logging: *logging
+
+x-app: &app
+  <<: *hardened
+  image: zenv:${ZENV_VERSION:?usa deploy/zenv.sh}
+  build: { context: .., dockerfile: deploy/Dockerfile, target: app }
+  environment: &app-environment
+    NODE_ENV: production
+    APP_ORIGIN: https://${ZENV_DOMAIN:?}
+    DATABASE_URL_FILE: /run/secrets/zenv_app_url
+    JWT_KEY_FILE: /run/secrets/zenv_jwt_key
+    KEYRING_FILE: /run/secrets/zenv_keyring
+    SMTP_HOST: ${SMTP_HOST:?}
+    SMTP_PORT: ${SMTP_PORT:-587}
+    SMTP_USER: ${SMTP_USER:?}
+    SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+    MAIL_FROM: ${MAIL_FROM:?}
+    REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
+    DEMO_MODE: ${DEMO_MODE:-false}
+    TRUST_PROXY: 1
+
+services:
+  caddy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    environment: { ZENV_DOMAIN: "${ZENV_DOMAIN:?}" }
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    networks: [web]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/config]
+    logging: *logging
+    depends_on:
+      app: { condition: service_healthy }
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    networks: [web, db]
+    secrets: [zenv_app_url, zenv_jwt_key, zenv_keyring, smtp_password]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      start_period: 20s
+    depends_on:
+      postgres: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  migrate:
+    <<: *hardened
+    image: zenv-migrate:${ZENV_VERSION}
+    build: { context: .., dockerfile: deploy/Dockerfile, target: migrate }
+    environment: { DATABASE_URL_FILE: /run/secrets/zenv_migrator_url }
+    networks: [db]
+    secrets: [zenv_migrator_url]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Órdenes de servidor: deploy/zenv.sh run --rm cli keys verify
+  cli:
+    <<: *app
+    profiles: [cli]
+    entrypoint: ["node", "apps/api/src/cli.ts"]
+    environment:
+      <<: *app-environment
+      OPS_DATABASE_URL_FILE: /run/secrets/zenv_ops_url
+    networks: [web, db]
+    secrets: [zenv_app_url, zenv_ops_url, zenv_jwt_key, zenv_keyring, smtp_password]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    environment:
+      ZENV_DATABASES: zenv
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes: ["postgres:/var/lib/postgresql", "./postgres-init:/docker-entrypoint-initdb.d:ro"]
+    networks: [db]
+    secrets: [postgres_password, zenv_migrator_password, zenv_app_password, zenv_ops_password]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      retries: 12
+
+networks:
+  web:
+  db: { internal: true }
+
+volumes:
+  caddy:
+  postgres:
+
+secrets:
+  postgres_password: { file: "${ZENV_SECRETS}/postgres_password" }
+  zenv_migrator_password: { file: "${ZENV_SECRETS}/zenv_migrator_password" }
+  zenv_app_password: { file: "${ZENV_SECRETS}/zenv_app_password" }
+  zenv_ops_password: { file: "${ZENV_SECRETS}/zenv_ops_password" }
+  zenv_migrator_url: { file: "${ZENV_SECRETS}/zenv_migrator_url" }
+  zenv_app_url: { file: "${ZENV_SECRETS}/zenv_app_url" }
+  zenv_ops_url: { file: "${ZENV_SECRETS}/zenv_ops_url" }
+  zenv_jwt_key: { file: "${ZENV_SECRETS}/zenv_jwt_key" }
+  zenv_keyring: { file: "${ZENV_SECRETS}/zenv_keyring" }
+  smtp_password: { file: "${ZENV_SECRETS}/smtp_password" }

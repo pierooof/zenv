@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | Propuesta para ejecutar |
+| Estado | Fases 1 a 11 terminadas. Fase 12 preparada y ensayada en local; falta publicarla en un VPS |
 | Fecha | 2026-12-23 |
 | Alcance | Versión 1 |
 | Punto de partida | Repositorio vacío, sin código previo |
@@ -546,7 +546,7 @@ zenv/
 │   │   │   │   ├── variables/
 │   │   │   │   ├── crypto/          # cipher.ts, keyring.ts, rotation.ts
 │   │   │   │   ├── audit/
-│   │   │   │   └── transfer/        # parse.ts, serialize.ts
+│   │   │   │   └── transfer/        # dotenv.ts: lectura y escritura
 │   │   │   ├── http/                # middleware, errores, rate limiting
 │   │   │   ├── config.ts            # lee y valida la configuración con Zod
 │   │   │   ├── db.ts
@@ -557,7 +557,6 @@ zenv/
 │   │   └── test/                    # integración con PostgreSQL real
 │   └── web/
 │       └── src/
-│           ├── routes/
 │           ├── features/            # auth, projects, environments, variables…
 │           ├── components/          # botón, diálogo, tabla, campo secreto
 │           └── lib/                 # cliente HTTP
@@ -570,10 +569,12 @@ zenv/
 │   ├── compose.dev.yml              # PostgreSQL y Mailpit
 │   ├── Caddyfile
 │   ├── postgres-init/               # creación de roles
+│   ├── create-secrets.sh
+│   ├── zenv.sh                      # docker compose con la configuración de producción
 │   └── backup.sh
 ├── docs/
 │   ├── PROJECT_PLAN.md
-│   └── RUNBOOK.md                   # claves, restauración e incidentes (fase 12)
+│   └── RUNBOOK.md                   # instalación, claves, restauración e incidentes
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -1028,7 +1029,7 @@ Cada cambio ejecuta tipos, lint, unitarias, integración, extremo a extremo, `pn
 |---|---|---|---|
 | `caddy` | Caddy 2 | Pública y `web` | Único con puertos publicados: 80 y 443 |
 | `app` | Imagen de Zenv | `web` y `db` | Sin root, sistema de archivos de solo lectura, sin capacidades |
-| `migrate` | Imagen de Zenv | `db` | Se ejecuta y termina antes de `app`, con `zenv_migrator` |
+| `migrate` | Imagen propia, con la CLI de Prisma | `db` | Se ejecuta y termina antes de `app`, con `zenv_migrator` |
 | `postgres` | PostgreSQL 18 | `db`, interna | Sin puerto publicado; volumen persistente |
 
 La imagen se construye en varias etapas, fija la imagen base por digest y no contiene secretos. Caddy sobrescribe `X-Forwarded-For`, y Express confía en un solo proxy.
@@ -1044,8 +1045,8 @@ La imagen se construye en varias etapas, fija la imagen base por digest y no con
 ### 17.3 Publicar una versión
 
 1. CI en verde; construir la imagen con la etiqueta del commit.
-2. Hacer un backup y ejecutar `migrate`.
-3. Actualizar `app` y comprobar `/healthz`.
+2. Hacer un backup.
+3. Actualizar con `deploy/zenv.sh up -d`, que ejecuta antes `migrate`, y comprobar `/healthz`.
 4. Si falla, volver a la etiqueta anterior. Para permitirlo, las migraciones son compatibles con la versión previa: primero se añade, y se elimina en una versión posterior.
 
 Hay unos segundos de interrupción por despliegue, aceptables con una sola instancia.
@@ -1206,30 +1207,32 @@ No se introducen secretos reales hasta terminar la fase 12. Después, por orden:
 
 ## 23. Criterios de aceptación
 
+Marcados los comprobados con pruebas automáticas o en el simulacro local del 2026-12-23: copia cifrada, restauración en una instalación vacía (14 s con 361 valores) y rotación de KEK y DEK. Los pendientes necesitan GitHub, el VPS o a otra persona.
+
 ### Producto
-- [ ] Los requisitos RF-01 a RF-21 funcionan en la interfaz y sus pruebas pasan.
+- [x] Los requisitos RF-01 a RF-21 funcionan en la interfaz y sus pruebas pasan.
 - [ ] Un usuario nuevo crea un proyecto, importa un `.env`, compara dos entornos y exporta sin ayuda.
-- [ ] Los secretos aparecen ocultos por defecto en todas las vistas.
-- [ ] Los flujos principales se completan solo con teclado.
+- [x] Los secretos aparecen ocultos por defecto en todas las vistas.
+- [x] Los flujos principales se completan solo con teclado.
 
 ### Seguridad
-- [ ] Un valor marcador no aparece en el volcado de la base de datos, los logs, la auditoría ni las URL.
-- [ ] Alterar o mover cualquier dato cifrado provoca un error y nunca un valor incorrecto.
-- [ ] Ninguna clave está en el repositorio, su historial, la imagen ni la base de datos.
-- [ ] La aplicación no arranca con claves no válidas.
-- [ ] Un usuario ajeno recibe `404` en todas las rutas de proyecto.
-- [ ] Un Developer no obtiene valores de Production por ninguna vía de la sección 14.4.
-- [ ] Cerrar sesión, expulsar a un miembro o cambiar su rol tiene efecto en la siguiente petición.
-- [ ] Toda revelación y exportación queda auditada; si el registro falla, no se entrega el valor.
+- [x] Un valor marcador no aparece en el volcado de la base de datos, los logs, la auditoría ni las URL.
+- [x] Alterar o mover cualquier dato cifrado provoca un error y nunca un valor incorrecto.
+- [x] Ninguna clave está en el repositorio, su historial, la imagen ni la base de datos.
+- [x] La aplicación no arranca con claves no válidas.
+- [x] Un usuario ajeno recibe `404` en todas las rutas de proyecto.
+- [x] Un Developer no obtiene valores de Production por ninguna vía de la sección 14.4.
+- [x] Cerrar sesión, expulsar a un miembro o cambiar su rol tiene efecto en la siguiente petición.
+- [x] Toda revelación y exportación queda auditada; si el registro falla, no se entrega el valor.
 
 ### Operación
-- [ ] Rotar la KEK y la DEK conserva todos los valores, también tras una interrupción.
-- [ ] Un backup se restaura en una máquina limpia en menos de 4 horas.
+- [x] Rotar la KEK y la DEK conserva todos los valores, también tras una interrupción.
+- [x] Un backup se restaura en una máquina limpia en menos de 4 horas.
 - [ ] La copia externa de la KEK existe y se ha probado.
-- [ ] PostgreSQL no es accesible desde Internet y la aplicación no se ejecuta como root.
-- [ ] `RUNBOOK.md` cubre rotación, restauración e incidentes.
+- [x] PostgreSQL no es accesible desde Internet y la aplicación no se ejecuta como root.
+- [x] `RUNBOOK.md` cubre rotación, restauración e incidentes.
 
 ### Calidad
 - [ ] CI está en verde, sin vulnerabilidades altas conocidas en dependencias.
-- [ ] Las 11 áreas de prueba pedidas tienen casos en la sección 16.2 y todos pasan.
-- [ ] El tiempo de listado de RNF-05 se ha medido y documentado.
+- [x] Las 11 áreas de prueba pedidas tienen casos en la sección 16.2 y todos pasan.
+- [x] El tiempo de listado de RNF-05 se ha medido y documentado.

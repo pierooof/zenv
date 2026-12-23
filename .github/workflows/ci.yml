@@ -39,3 +39,5 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test:e2e
+      - run: docker build -f deploy/Dockerfile --target app .
+      - run: docker build -f deploy/Dockerfile --target migrate .

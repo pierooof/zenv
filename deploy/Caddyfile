@@ -1,0 +1,11 @@
+{$ZENV_DOMAIN} {
+	# Solo los archivos estáticos: comprimir respuestas con secretos puede filtrar su contenido.
+	@assets path /assets/*
+	encode @assets zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	reverse_proxy app:3000 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}
