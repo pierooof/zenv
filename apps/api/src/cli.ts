@@ -4,6 +4,7 @@ import { emailSchema, updateMeSchema } from '@zenv/shared';
 import { loadConfig, loadOpsConfig, readKeyring } from './config.ts';
 import { createDb, type Db } from './db.ts';
 import { createMailer } from './mailer.ts';
+import { purgeExpired } from './maintenance.ts';
 import { sendPasswordLink } from './modules/auth/index.ts';
 import type { Keyring } from './modules/crypto/index.ts';
 import { withNewKek } from './modules/crypto/keyring.ts';
@@ -64,6 +65,10 @@ const commands: Record<string, { usage: string; run: (args: string[]) => Promise
         const ids = target === '--all' ? (await db.project.findMany({ select: { id: true } })).map((p) => p.id) : [target];
         for (const id of ids) print(`${id}: ${await rotateProjectKey(db, keyring, id)} valores recifrados`);
       }),
+  },
+  maintenance: {
+    usage: 'maintenance                      Borra lo caducado: sesiones, enlaces, variables eliminadas y auditoría antigua',
+    run: () => withOps(async (db) => print(`Borrado: ${JSON.stringify(await purgeExpired(db))}`)),
   },
   'keys verify': {
     usage: 'keys verify                      Descifra todos los valores, sin mostrarlos, para comprobar claves y datos',

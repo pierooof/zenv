@@ -82,6 +82,11 @@ test('duplicar un entorno, comparar y eliminar', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
   await expect(page.getByText('1 variable', { exact: true })).toBeVisible();
 
+  await page.getByRole('link', { name: 'Historial' }).click();
+  await expect(page.getByRole('list', { name: 'Historial' }).getByRole('listitem').first()).toContainText('Ana eliminó SOLO_DEV');
+  await page.getByRole('link', { name: 'Auditoría' }).click();
+  await expect(page.getByRole('list', { name: 'Auditoría' })).toContainText('copió Development en Staging: 2 creadas');
+
   await page.getByRole('link', { name: 'Comparar' }).click();
   await expect(page.getByRole('row', { name: /API_KEY/ })).toContainText('Igual');
   await expect(page.getByRole('row', { name: /SOLO_DEV/ })).toContainText('Falta en Staging');

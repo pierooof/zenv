@@ -5,12 +5,14 @@ import { useProject, useProjects } from './useProject.ts';
 const tabs = [
   { to: 'entornos', label: 'Variables' },
   { to: 'comparar', label: 'Comparar' },
+  { to: 'historial', label: 'Historial' },
   { to: 'miembros', label: 'Miembros' },
   { to: 'ajustes', label: 'Ajustes' },
-];
+] as const;
+const auditTab = { to: 'auditoria', label: 'Auditoría' };
 
 export function ProjectLayout() {
-  const { project, projectId, error } = useProject();
+  const { project, projectId, error, can } = useProject();
   const projects = useProjects();
   const navigate = useNavigate();
   if (error) return <ErrorMessage error={error} />;
@@ -26,8 +28,8 @@ export function ProjectLayout() {
         >
           {(projects.data ?? [project]).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        <nav aria-label="Proyecto" className="flex gap-1 self-end">
-          {tabs.map(({ to, label }) => (
+        <nav aria-label="Proyecto" className="flex max-w-full gap-1 self-end overflow-x-auto">
+          {[...tabs, ...(can('audit.read') ? [auditTab] : [])].map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}

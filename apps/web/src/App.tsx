@@ -4,6 +4,7 @@ import { Button, ErrorMessage, Loading } from './components/ui.tsx';
 import { AccountPage } from './features/account/AccountPage.tsx';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './features/auth/AuthPages.tsx';
 import { ReauthProvider } from './features/auth/reauth.tsx';
+import { AuditPage, HistoryPage } from './features/history/HistoryPage.tsx';
 import { DashboardPage } from './features/projects/DashboardPage.tsx';
 import { InvitationPage } from './features/projects/InvitationPage.tsx';
 import { MembersPage } from './features/projects/MembersPage.tsx';
@@ -62,6 +63,8 @@ export function App() {
           <Route path="entornos" element={<FirstEnvironment />} />
           <Route path="entornos/:environmentId" element={<EnvironmentPage />} />
           <Route path="comparar" element={<ComparePage />} />
+          <Route path="historial" element={<HistoryPage />} />
+          <Route path="auditoria" element={<AuditPage />} />
           <Route path="miembros" element={<MembersPage />} />
           <Route path="ajustes" element={<SettingsPage />} />
         </Route>
