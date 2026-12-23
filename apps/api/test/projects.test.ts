@@ -1,34 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { expectError, password, startServer, type TestServer } from './server.ts';
+import { expectError, password, startServer, type TestServer, type User } from './server.ts';
 
 let s: TestServer;
 beforeAll(async () => void (s = await startServer()));
 afterAll(() => s.stop());
 
-type User = Awaited<ReturnType<TestServer['signUp']>>;
-
-async function createProject(owner: User) {
-  const res = await owner.post('/projects', { name: 'api-pagos' });
-  expect(res.status).toBe(201);
-  return res.body.id as string;
-}
-
-async function invite(actor: User, p: string, guest: User, role: string) {
-  const res = await actor.post(`/projects/${p}/invitations`, { email: guest.email, role });
-  if (res.status !== 201) return res;
-  await expect.poll(() => s.mails.findLast((m) => m.to === guest.email)?.subject).toContain('Invitación');
-  return res;
-}
-
-async function addMember(actor: User, p: string, role: string) {
-  const guest = await s.signUp(role);
-  await invite(actor, p, guest, role);
-  expect((await guest.post('/invitations/accept', { token: s.tokenFor(guest.email) })).body).toEqual({ projectId: p });
-  return guest;
-}
-
-const oldSession = (user: User) => s.db.session.updateMany({ where: { userId: user.id }, data: { reauthenticatedAt: new Date(0) } });
+const oldSession = (user: User) => s.expireReauth(user);
+const createProject = (owner: User) => s.createProject(owner);
+const invite = (...args: Parameters<TestServer['invite']>) => s.invite(...args);
+const addMember = (...args: Parameters<TestServer['addMember']>) => s.addMember(...args);
 const actionsOf = async (projectId: string) =>
   (await s.db.auditEvent.findMany({ where: { projectId }, orderBy: { createdAt: 'asc' } })).map((e) => e.action);
 
@@ -158,5 +139,6 @@ function validBody(path: string) {
   if (path.endsWith('/transfer')) return { userId: randomUUID() };
   if (path.endsWith('/members/:userId')) return { role: 'VIEWER' };
   if (path.endsWith('/invitations')) return { email: 'x@zenv.test', role: 'VIEWER' };
+  if (path.endsWith('/environments')) return { name: 'QA' };
   return {};
 }

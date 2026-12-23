@@ -82,7 +82,34 @@ export async function startServer(overrides: Partial<Config> = {}) {
     return { ...c, email, id };
   }
 
+  type SignedUp = Awaited<ReturnType<typeof signUp>>;
+
+  async function createProject(owner: SignedUp) {
+    const res = await owner.post('/projects', { name: 'api-pagos' });
+    expect(res.status).toBe(201);
+    return res.body.id as string;
+  }
+
+  async function invite(actor: SignedUp, p: string, guest: SignedUp, role: string) {
+    const res = await actor.post(`/projects/${p}/invitations`, { email: guest.email, role });
+    if (res.status !== 201) return res;
+    await expect.poll(() => mails.findLast((m) => m.to === guest.email)?.subject).toContain('Invitación');
+    return res;
+  }
+
+  async function addMember(actor: SignedUp, p: string, role: string) {
+    const guest = await signUp(role);
+    await invite(actor, p, guest, role);
+    expect((await guest.post('/invitations/accept', { token: tokenFor(guest.email) })).body).toEqual({ projectId: p });
+    return guest;
+  }
+
+  /** Deja la sesión sin contraseña reciente. */
+  const expireReauth = (user: SignedUp) =>
+    db.session.updateMany({ where: { userId: user.id }, data: { reauthenticatedAt: new Date(0) } });
+
   return {
+    createProject, invite, addMember, expireReauth,
     db, mails, logs, client, signUp, tokenFor, routes: api.routes, config,
     stop: async () => {
       server.close();
@@ -92,6 +119,7 @@ export async function startServer(overrides: Partial<Config> = {}) {
 }
 
 export type TestServer = Awaited<ReturnType<typeof startServer>>;
+export type User = Awaited<ReturnType<TestServer['signUp']>>;
 
 export function expectError(res: { status: number; body: unknown }, status: number, code: string) {
   expect([res.status, errorResponseSchema.parse(res.body).error.code]).toEqual([status, code]);

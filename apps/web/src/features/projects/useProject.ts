@@ -1,9 +1,15 @@
-import { type Action, can, type Project, type ProjectListItem } from '@zenv/shared';
+import { type Action, can, type Environment, type Project, type ProjectListItem } from '@zenv/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 import { api } from '../../lib/api.ts';
 
 export const useProjects = () => useQuery({ queryKey: ['projects'], queryFn: () => api<ProjectListItem[]>('GET', '/projects') });
+
+export const useEnvironments = (projectId: string) =>
+  useQuery({
+    queryKey: ['project', projectId, 'environments'],
+    queryFn: () => api<Environment[]>('GET', `/projects/${projectId}/environments`),
+  });
 
 /** Proyecto de la URL. Las claves de consulta empiezan por ['project', id] para invalidarlas juntas. */
 export function useProject() {

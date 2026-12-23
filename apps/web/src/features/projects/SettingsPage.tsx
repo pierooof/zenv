@@ -6,6 +6,7 @@ import { ConfirmButton } from '../../components/confirm.tsx';
 import { Button, ErrorMessage, Field, inputClass, PageTitle, Section } from '../../components/ui.tsx';
 import { api } from '../../lib/api.ts';
 import { queryClient } from '../../lib/session.ts';
+import { Environments } from './Environments.tsx';
 import { useProject } from './useProject.ts';
 
 const refreshAll = () =>
@@ -38,6 +39,7 @@ export function SettingsPage() {
           )}
         </form>
       </Section>
+      <Environments />
       {can('project.transfer') && <Transfer />}
       {can('project.delete') && (
         <Section title="Eliminar proyecto">

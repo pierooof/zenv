@@ -5,6 +5,7 @@ import type { Prisma } from '../../generated/prisma/client.ts';
 
 const none = z.strictObject({});
 const role = z.enum(roles);
+const environment = z.strictObject({ name: z.string(), isProtected: z.boolean() });
 
 /** Datos que admite cada evento. Ninguno acepta valores de variables. */
 const metadataSchemas = {
@@ -29,6 +30,9 @@ const metadataSchemas = {
   'member.joined': z.strictObject({ role }),
   'member.role_changed': z.strictObject({ from: role, to: role }),
   'member.removed': z.strictObject({ role }),
+  'environment.created': environment,
+  'environment.updated': z.strictObject({ from: environment, to: environment }),
+  'environment.deleted': z.strictObject({ name: z.string() }),
   'access.denied': z.strictObject({ permission: z.string() }),
 };
 

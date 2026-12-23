@@ -12,6 +12,7 @@ export const errorCodes = [
   'ORIGIN_REJECTED',
   'NOT_FOUND',
   'ACCOUNT_OWNS_PROJECTS',
+  'NAME_TAKEN',
   'ALREADY_MEMBER',
   'ALREADY_INVITED',
   'LIMIT_REACHED',

@@ -30,6 +30,11 @@ test('crear un proyecto, invitar y eliminar', async ({ page, browser }) => {
   await expect(page.getByRole('row', { name: /Luis/ })).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: 'Nuevo entorno' }).click();
+  await page.getByRole('dialog').getByLabel('Nombre').fill('QA');
+  await page.getByLabel('Protegido').check();
+  await page.getByRole('button', { name: 'Guardar entorno' }).click();
+  await expect(page.getByRole('list', { name: 'Entornos' }).getByRole('listitem').filter({ hasText: 'QA' })).toContainText('Protegido');
   await page.getByRole('button', { name: 'Eliminar proyecto' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('button', { name: 'Eliminar proyecto' })).toBeDisabled();
