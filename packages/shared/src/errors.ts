@@ -1,0 +1,31 @@
+import { z } from 'zod';
+
+export const errorCodes = [
+  'VALIDATION_ERROR',
+  'INVALID_TOKEN',
+  'UNAUTHENTICATED',
+  'INVALID_CREDENTIALS',
+  'FORBIDDEN',
+  'EMAIL_NOT_VERIFIED',
+  'REAUTH_REQUIRED',
+  'REGISTRATION_DISABLED',
+  'ORIGIN_REJECTED',
+  'NOT_FOUND',
+  'ACCOUNT_OWNS_PROJECTS',
+  'PAYLOAD_TOO_LARGE',
+  'RATE_LIMITED',
+  'INTERNAL_ERROR',
+] as const;
+
+export type ErrorCode = (typeof errorCodes)[number];
+
+export const errorResponseSchema = z.strictObject({
+  error: z.strictObject({
+    code: z.enum(errorCodes),
+    message: z.string(),
+    details: z.array(z.strictObject({ path: z.string(), code: z.string() })).optional(),
+  }),
+  requestId: z.string(),
+});
+
+export type ErrorResponse = z.infer<typeof errorResponseSchema>;

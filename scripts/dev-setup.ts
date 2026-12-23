@@ -14,10 +14,14 @@ function ensure(path: string, create: () => void) {
 // Modo 644: el usuario de PostgreSQL del contenedor debe poder leerlos. Los protege el directorio, con 700.
 const secret = (name: string, content: string) =>
   ensure(`.secrets/${name}`, () => writeFileSync(`.secrets/${name}`, content, { mode: 0o644 }));
+/** Claves maestras: la aplicación rechaza el archivo si otros usuarios pueden leerlo. */
+const key = (name: string, content: string) =>
+  ensure(`.secrets/${name}`, () => writeFileSync(`.secrets/${name}`, content, { mode: 0o600 }));
 const password = () => randomBytes(24).toString('hex');
 
 ensure('.env', () => copyFileSync('.env.example', '.env'));
 secret('postgres_password', password());
+key('zenv_jwt_key', randomBytes(32).toString('base64'));
 for (const role of ['migrator', 'app', 'ops']) {
   secret(`zenv_${role}_password`, password());
   const saved = readFileSync(`.secrets/zenv_${role}_password`, 'utf8');

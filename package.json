@@ -11,6 +11,7 @@
     "db:up": "docker compose -f deploy/compose.dev.yml up -d --wait",
     "db:down": "docker compose -f deploy/compose.dev.yml down",
     "db:migrate": "DATABASE_URL_FILE=../../.secrets/zenv_migrator_url pnpm --filter @zenv/api migrate",
+    "zenv": "node --env-file=.env apps/api/src/cli.ts",
     "generate": "pnpm --filter @zenv/api generate",
     "dev": "pnpm run \"/^dev:/\"",
     "dev:api": "node --env-file=.env --watch apps/api/src/server.ts",

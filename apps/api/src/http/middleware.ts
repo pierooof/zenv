@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
@@ -37,13 +37,17 @@ export const securityHeaders = helmet({
   xFrameOptions: { action: 'deny' },
 });
 
+type Limit = { windowMs: number; limit: number; key?: (req: Request, res: Response) => string; onlyFailures?: boolean };
+
 // shortcut: contadores en memoria, pasar a un almacén compartido si hay más de una instancia.
-export const generalRateLimit = () =>
+export const limitRequests = ({ windowMs, limit, key, onlyFailures = false }: Limit): RequestHandler =>
   rateLimit({
-    windowMs: 60_000,
-    limit: 300,
+    windowMs,
+    limit,
+    skipSuccessfulRequests: onlyFailures,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
+    ...(key && { keyGenerator: key }),
     handler: (_req, _res, next) =>
       next(new HttpError(429, 'RATE_LIMITED', 'Demasiadas peticiones. Inténtalo más tarde')),
   });
@@ -57,7 +61,7 @@ export function requireSameOrigin(appOrigin: string): RequestHandler {
     if (req.get('origin') !== appOrigin) {
       return next(new HttpError(403, 'ORIGIN_REJECTED', 'Origen no permitido'));
     }
-    if (req.is('application/json') === false) {
+    if (req.get('content-length') !== '0' && req.is('application/json') === false) {
       return next(new HttpError(400, 'VALIDATION_ERROR', 'El contenido debe ser JSON'));
     }
     next();

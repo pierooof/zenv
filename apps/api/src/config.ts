@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { z } from 'zod';
 
 const secretFile = z.string().min(1).transform((path, ctx) => {
@@ -12,6 +12,24 @@ const secretFile = z.string().min(1).transform((path, ctx) => {
   return z.NEVER;
 });
 
+/** Archivo con una clave: además, solo puede leerlo su propietario. */
+const keyFile = z
+  .string()
+  .superRefine((path, ctx) => {
+    const mode = statSync(path, { throwIfNoEntry: false })?.mode ?? 0;
+    if (mode & 0o077) {
+      ctx.addIssue({ code: 'custom', message: 'otros usuarios pueden leer el archivo; usa chmod 400' });
+    }
+  })
+  .pipe(secretFile);
+
+export const key256 = z.base64().transform((text, ctx) => {
+  const key = Buffer.from(text, 'base64');
+  if (key.length === 32) return key;
+  ctx.addIssue({ code: 'custom', message: 'la clave debe tener 32 bytes en base64' });
+  return z.NEVER;
+});
+
 const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']),
@@ -22,6 +40,14 @@ const schema = z
         message: 'debe ser un origen http(s), sin ruta ni barra final',
       }),
     DATABASE_URL_FILE: secretFile,
+    JWT_KEY_FILE: keyFile.pipe(key256),
+    SMTP_HOST: z.string().min(1),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+    SMTP_USER: z.string().min(1).optional(),
+    SMTP_PASSWORD_FILE: secretFile.optional(),
+    MAIL_FROM: z.string().min(3),
+    REGISTRATION_ENABLED: z.stringbool().default(false),
+    DEMO_MODE: z.stringbool().default(false),
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
     LOG_LEVEL: z.enum(['silent', 'fatal', 'error', 'warn', 'info', 'debug']).default('info'),
   })
@@ -35,6 +61,17 @@ const schema = z
     host: env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1',
     appOrigin: env.APP_ORIGIN,
     databaseUrl: env.DATABASE_URL_FILE,
+    jwtKey: env.JWT_KEY_FILE,
+    smtp: {
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      user: env.SMTP_USER,
+      password: env.SMTP_PASSWORD_FILE,
+      requireTls: env.NODE_ENV === 'production',
+    },
+    mailFrom: env.MAIL_FROM,
+    registrationEnabled: env.REGISTRATION_ENABLED,
+    demoMode: env.DEMO_MODE,
     trustProxy: env.TRUST_PROXY,
     logLevel: env.LOG_LEVEL,
   }));
@@ -42,7 +79,9 @@ const schema = z
 export type Config = z.infer<typeof schema>;
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
-  const result = schema.safeParse(env);
+  // Docker Compose pasa como texto vacío las variables opcionales sin definir.
+  const defined = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''));
+  const result = schema.safeParse(defined);
   if (result.success) return result.data;
   // Solo nombres y motivos: el valor recibido podría ser un secreto.
   const problems = result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`);

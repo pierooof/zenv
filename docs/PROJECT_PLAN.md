@@ -214,8 +214,8 @@ Se exige haber introducido la contraseña en los últimos 10 minutos (el login c
 | Ámbito | Límite | Clave |
 |---|---|---|
 | General | 300 por minuto | IP |
-| Login y reautenticación | 10 cada 15 min | IP |
-| Login y reautenticación | 20 fallos cada 15 min | Cuenta |
+| Comprobar una contraseña (login, reautenticación, verificación, cambio) | 10 fallos cada 15 min | IP |
+| Comprobar una contraseña | 20 fallos cada 15 min | Cuenta |
 | Registro, recuperación y reenvío | 5 por hora | IP y correo |
 | Revelar valores | 60 por minuto | Usuario |
 | Importar, exportar y duplicar | 10 por minuto | Usuario |
@@ -700,6 +700,7 @@ Al exportar se elige el primer entrecomillado que conserve el valor exacto: sin 
 | H-01 | `GET P/history` | `history.read` | Cambios de entornos y variables: quién, qué y cuándo |
 | H-02 | `GET P/audit` | `audit.read` | Todos los eventos del proyecto, con IP |
 | S-01 | `GET /healthz` (sin prefijo) | Público | Solo estado; comprueba la base de datos |
+| S-02 | `GET /config` | Público | Si el registro está abierto y si es una demo |
 
 ### Códigos de error
 

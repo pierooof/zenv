@@ -3,7 +3,7 @@ import express, { type Router } from 'express';
 import type { Logger } from 'pino';
 import type { Config } from './config.ts';
 import { errorHandler, HttpError } from './http/errors.ts';
-import { generalRateLimit, requestLog, requireSameOrigin, securityHeaders } from './http/middleware.ts';
+import { limitRequests, requestLog, requireSameOrigin, securityHeaders } from './http/middleware.ts';
 
 type Deps = {
   config: Pick<Config, 'appOrigin' | 'trustProxy'>;
@@ -18,7 +18,7 @@ export function createApp({ config, logger, checkDatabase, webDist, api }: Deps)
   app.set('trust proxy', config.trustProxy);
   app.disable('x-powered-by');
 
-  app.use(requestLog(logger), securityHeaders, generalRateLimit());
+  app.use(requestLog(logger), securityHeaders, limitRequests({ windowMs: 60_000, limit: 300 }));
 
   app.get('/healthz', async (_req, res) => {
     res.set('Cache-Control', 'no-store');

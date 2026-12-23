@@ -1,9 +1,10 @@
 import { fileURLToPath } from 'node:url';
-import { Router } from 'express';
 import { pino } from 'pino';
+import { createApi } from './api.ts';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { createDb } from './db.ts';
+import { createMailer } from './mailer.ts';
 
 function readConfig() {
   try {
@@ -23,7 +24,7 @@ const app = createApp({
   logger,
   checkDatabase: () => db.$queryRaw`SELECT 1`,
   webDist: fileURLToPath(new URL('../../web/dist', import.meta.url)),
-  api: Router(),
+  api: createApi({ config, db, logger, mailer: createMailer(config) }).router,
 });
 
 const server = app.listen(config.port, config.host, (error) => {
