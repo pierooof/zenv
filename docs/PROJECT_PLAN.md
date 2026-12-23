@@ -488,7 +488,7 @@ Los identificadores son UUID generados por la aplicación, porque forman parte d
 - **El historial son las versiones.** No hay otra copia de los valores anteriores.
 - **Nombre inmutable.** `Variable.name` sigue `^[A-Za-z_][A-Za-z0-9_]*$`, con 255 caracteres como máximo. Para renombrar se crea otra variable y se elimina la anterior.
 - **Concurrencia.** Editar un valor exige `expectedVersion`. Si otra persona se adelantó, se responde `409`.
-- **Índices parciales.** Se escriben en SQL dentro de la migración si el esquema de Prisma no los expresa.
+- **Índices parciales.** Se declaran en `schema.prisma` con `partialIndexes`, una función de Prisma 7 aún en vista previa. Las restricciones `CHECK` (formato del nombre, longitudes de nonce y tag, correo en minúsculas) y los permisos se escriben en SQL dentro de la migración.
 
 **Eliminación y retención**
 
@@ -505,8 +505,8 @@ Los identificadores son UUID generados por la aplicación, porque forman parte d
 | Rol | Uso | Permisos |
 |---|---|---|
 | `zenv_migrator` | Migraciones | Propietario del esquema |
-| `zenv_app` | Aplicación | Lectura y escritura necesarias. En `AuditEvent` y `VariableVersion`, solo `SELECT` e `INSERT` |
-| `zenv_ops` | CLI de rotación y mantenimiento | Actualizar versiones y claves; purgar datos caducados |
+| `zenv_app` | Aplicación | Lectura y escritura necesarias. En `AuditEvent`, `VariableVersion` y `ProjectKey`, solo `SELECT` e `INSERT`. En `Variable` no puede cambiar el nombre, el proyecto ni el entorno |
+| `zenv_ops` | CLI de rotación y mantenimiento | Recifrar versiones, gestionar claves y purgar datos caducados. Sin acceso a `User` |
 
 La aplicación puede eliminar un entorno sin permiso `DELETE` directo sobre las versiones, porque PostgreSQL ejecuta las cascadas con los permisos del propietario de la tabla.
 
@@ -954,7 +954,7 @@ La auditoría se conserva 365 días. La IP es un dato personal: se muestra solo 
 | Integración | Vitest y `fetch` contra la API con PostgreSQL real en Docker | Endpoints, transacciones, restricciones, rotación |
 | Extremo a extremo | Playwright | Flujos completos en tres navegadores |
 
-No se simulan la base de datos ni el cifrado: los fallos importantes están precisamente ahí. El correo se captura con Mailpit. Las pruebas de integración usan los roles reales de PostgreSQL, para detectar permisos mal configurados.
+No se simulan la base de datos ni el cifrado: los fallos importantes están precisamente ahí. El correo se captura con Mailpit. Las pruebas de integración usan una base de datos aparte (`zenv_test`) y los roles reales de PostgreSQL, para detectar permisos mal configurados. Antes de empezar comprueban que las migraciones y `schema.prisma` coinciden.
 
 ### 16.2 Casos
 

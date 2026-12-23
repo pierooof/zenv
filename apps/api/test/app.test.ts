@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,11 +8,11 @@ import { pino } from 'pino';
 import { afterAll, beforeEach, expect, test } from 'vitest';
 import { z } from 'zod';
 import { createApp } from '../src/app.ts';
-import { createDb } from '../src/db.ts';
+import { connect } from './db.ts';
 
 const origin = 'https://zenv.test';
 const marker = 'MARCADOR-SECRETO';
-const db = createDb(readFileSync(new URL('../../../.secrets/database_url', import.meta.url), 'utf8'));
+const db = connect('app');
 const closers: (() => void)[] = [];
 let logs = '';
 

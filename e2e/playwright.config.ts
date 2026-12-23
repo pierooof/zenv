@@ -16,7 +16,7 @@ export default defineConfig({
       NODE_ENV: 'test',
       PORT: String(port),
       APP_ORIGIN: baseURL,
-      DATABASE_URL_FILE: '.secrets/database_url',
+      DATABASE_URL_FILE: '.secrets/zenv_test_app_url',
       LOG_LEVEL: 'warn',
     },
   },
