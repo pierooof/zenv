@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Sign } from '../../components/Sign.tsx';
+import { ThemeToggle } from '../../components/ThemeToggle.tsx';
 import { Button, ErrorMessage, Field } from '../../components/ui.tsx';
 import { api, ApiError } from '../../lib/api.ts';
 import { refreshSession, useConfig } from '../../lib/session.ts';
@@ -28,7 +29,10 @@ export function AuthLayout({ title, children, footer }: { title: string; childre
         </p>
       </header>
       <main className="mx-auto w-full max-w-md px-5 py-10 sm:py-16 lg:self-center">
-      <h1 className="display mb-8 text-[clamp(2rem,1.6rem+1.6vw,3rem)]">{title}</h1>
+      <div className="mb-8 flex items-start justify-between gap-4">
+        <h1 className="display text-[clamp(2rem,1.6rem+1.6vw,3rem)]">{title}</h1>
+        <ThemeToggle />
+      </div>
       {config?.demoMode && (
         <p className="mb-5 border-l-8 border-warn pl-3 text-warn">
           Esto es una demostración pública. No guardes secretos reales.

@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router';
 import { Sign } from './components/Sign.tsx';
+import { ThemeToggle } from './components/ThemeToggle.tsx';
 import { Button, ErrorMessage, Loading, PageTitle } from './components/ui.tsx';
 import { AccountPage } from './features/account/AccountPage.tsx';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage, linkClass } from './features/auth/AuthPages.tsx';
@@ -47,6 +48,7 @@ function Shell() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3">
         <Link to="/" className="display flex items-center gap-2.5 text-xl"><Sign kind="zenv" className="size-6" />Zenv</Link>
         <nav aria-label="Cuenta" className="ml-auto flex items-center gap-5">
+          <ThemeToggle />
           <Link to="/cuenta" className="equals-under pt-1 font-semibold">{me.name}</Link>
           <Button variant="ghost" busy={logout.isPending} onClick={() => logout.mutate()}>Salir</Button>
         </nav>

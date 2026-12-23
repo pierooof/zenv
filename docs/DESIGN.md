@@ -21,6 +21,8 @@
 | Superficies | Sin tarjetas ni sombras: una regla de tinta de 2 px arriba y filas separadas por una línea suave. Los diálogos y el detalle quedan entre dos barras gruesas |
 | Radio | 2 px en controles, 0 en el resto |
 | Botones | Al señalar, dos bandas se cierran desde arriba y abajo hasta llenar el botón |
+| Desplegables | Selector nativo con lista propia entre dos barras; la opción actual lleva un `=` y la señalada, amarillo. Los navegadores que aún no lo admiten usan su lista con nuestros colores |
+| Tema | Sigue al sistema hasta que se elige con el sol o la luna. El tema nuevo se abre en círculo desde el botón, en 550 ms; con movimiento reducido, cambia al instante |
 | Navegación | Al señalar se dibuja un `=` bajo el texto; la página actual lo conserva |
 | Tiempos | 160 a 260 ms, `cubic-bezier(.2, .8, .2, 1)`. Con movimiento reducido, los cambios son inmediatos |
 
