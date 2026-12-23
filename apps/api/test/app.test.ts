@@ -31,7 +31,7 @@ async function start(checkDatabase: () => Promise<unknown> = () => db.$queryRaw`
     throw new Error(`detalle ${marker}`);
   });
   const logger = pino({ level: 'info' }, { write: (line: string) => void (logs += line) });
-  const app = createApp({ config: { appOrigin: origin, trustProxy: 0 }, logger, checkDatabase, webDist, api });
+  const app = createApp({ config: { appOrigin: origin, trustProxy: 0, peerIpHeader: undefined }, logger, checkDatabase, webDist, api });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   closers.push(() => server.close());

@@ -1085,6 +1085,7 @@ Los secretos se pasan como **ruta a un archivo**, nunca como valor.
 | `REGISTRATION_ENABLED` | No | `false` | Registro abierto. Por defecto, `false` |
 | `DEMO_MODE` | No | `false` | Muestra el aviso de no usar secretos reales |
 | `TRUST_PROXY` | No | `1` | Número de proxies de confianza, o sus redes separadas por comas |
+| `PEER_IP_HEADER` | No | `x-real-ip` | Cabecera con la IP de la conexión, si la plataforma no la añade a `X-Forwarded-For` |
 | `LOG_LEVEL` | No | `info` | Nivel de log |
 
 `config.ts` lo valida todo al arrancar y termina con un error claro que no muestra valores. `.env.example` se versiona; `.env` y `.secrets/` se ignoran.

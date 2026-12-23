@@ -6,7 +6,7 @@ import { errorHandler, HttpError } from './http/errors.ts';
 import { limitRequests, requestLog, requireSameOrigin, securityHeaders } from './http/middleware.ts';
 
 type Deps = {
-  config: Pick<Config, 'appOrigin' | 'trustProxy'>;
+  config: Pick<Config, 'appOrigin' | 'trustProxy' | 'peerIpHeader'>;
   logger: Logger;
   checkDatabase: () => Promise<unknown>;
   webDist: string;
@@ -21,6 +21,14 @@ export function createApp({ config, logger, checkDatabase, webDist, api }: Deps)
   app.set('trust proxy', config.trustProxy);
   app.disable('x-powered-by');
 
+  const { peerIpHeader } = config;
+  if (peerIpHeader) {
+    // Completa la cadena con quien conectó de verdad: si no es un proxy de confianza, lo anterior se ignora.
+    app.use((req, _res, next) => {
+      req.headers['x-forwarded-for'] = [req.headers['x-forwarded-for'], req.headers[peerIpHeader]].flat().filter(Boolean).join(', ');
+      next();
+    });
+  }
   app.use(requestLog(logger), securityHeaders, limitRequests({ windowMs: 60_000, limit: 300 }));
 
   app.get('/healthz', async (_req, res) => {

@@ -55,6 +55,8 @@ const schema = z
     TRUST_PROXY: z
       .union([z.string().regex(/^\d+$/).transform(Number), z.string().transform((list) => list.split(','))])
       .default(0),
+    // Para plataformas que entregan X-Forwarded-For tal como llega y la IP de la conexión en otra cabecera.
+    PEER_IP_HEADER: z.string().toLowerCase().optional(),
     LOG_LEVEL: z.enum(['silent', 'fatal', 'error', 'warn', 'info', 'debug']).default('info'),
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.APP_ORIGIN.startsWith('https://'), {
@@ -85,6 +87,7 @@ const schema = z
     registrationEnabled: env.REGISTRATION_ENABLED,
     demoMode: env.DEMO_MODE,
     trustProxy: env.TRUST_PROXY,
+    peerIpHeader: env.PEER_IP_HEADER,
     logLevel: env.LOG_LEVEL,
   }));
 
