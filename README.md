@@ -162,3 +162,7 @@ Revisa el SQL, añade los permisos de `zenv_app` y `zenv_ops` para las tablas nu
 - [Plan técnico](docs/PROJECT_PLAN.md): arquitectura, API, cifrado, riesgos y decisiones.
 - [Operación](docs/RUNBOOK.md): instalación, copias, restauración, rotación de claves e incidentes.
 - [Dirección visual](docs/DESIGN.md): el signo `=` como sistema.
+
+## Licencia
+
+[MIT](LICENSE). Las fuentes Archivo y Martian Mono tienen su propia licencia, la [OFL](apps/web/src/fonts/).
