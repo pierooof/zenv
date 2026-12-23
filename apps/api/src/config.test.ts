@@ -10,7 +10,11 @@ writeFileSync(urlFile, 'postgresql://secreto\n');
 const keyFile = join(dir, 'key');
 const jwtKey = Buffer.alloc(32, 7);
 writeFileSync(keyFile, jwtKey.toString('base64'), { mode: 0o600 });
+const keyringFile = join(dir, 'keyring');
+const keyring = (value: unknown) => writeFileSync(keyringFile, JSON.stringify(value), { mode: 0o600 });
+keyring({ active: 'k1', keys: { k1: jwtKey.toString('base64') } });
 const valid = {
+  KEYRING_FILE: keyringFile,
   NODE_ENV: 'production',
   APP_ORIGIN: 'https://zenv.example.com',
   DATABASE_URL_FILE: urlFile,
@@ -27,6 +31,7 @@ test('lee el secreto del archivo y aplica los valores por defecto', () => {
     appOrigin: 'https://zenv.example.com',
     databaseUrl: 'postgresql://secreto',
     jwtKey,
+    keyring: { active: 'k1', keys: { k1: jwtKey } },
     registrationEnabled: false,
     trustProxy: 0,
     logLevel: 'info',
@@ -57,4 +62,15 @@ test('T-CIF-06: rechaza una clave corta o que otros usuarios pueden leer', () =>
   chmodSync(keyFile, 0o644);
   expect(() => loadConfig({ ...valid, JWT_KEY_FILE: keyFile })).toThrow(/JWT_KEY_FILE.*chmod/);
   chmodSync(keyFile, 0o600);
+});
+
+test('T-CIF-06: rechaza un archivo de claves maestras mal formado', () => {
+  const good = jwtKey.toString('base64');
+  for (const bad of [{}, { active: 'k2', keys: { k1: good } }, { active: 'k1', keys: { k1: 'AAAA' } }, { active: 'k1', keys: {} }]) {
+    keyring(bad);
+    expect(() => loadConfig(valid)).toThrow('KEYRING_FILE');
+  }
+  writeFileSync(keyringFile, 'marcador-secreto');
+  expect(() => loadConfig(valid)).toThrow('KEYRING_FILE');
+  expect(() => loadConfig(valid)).not.toThrow('marcador-secreto');
 });

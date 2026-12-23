@@ -10,6 +10,7 @@ import type { Deps } from '../../deps.ts';
 import { HttpError } from '../../http/errors.ts';
 import type { Routes } from '../../http/route.ts';
 import { audit } from '../audit/index.ts';
+import { createProjectKey } from '../crypto/index.ts';
 
 export { type Access, AccessDenied, authorize } from './authorize.ts';
 export { memberRoutes } from './members.ts';
@@ -20,7 +21,7 @@ const defaultEnvironments = [
   { name: 'Production', isProtected: true },
 ];
 
-export function projectRoutes({ db }: Deps, routes: Routes) {
+export function projectRoutes({ db, config }: Deps, routes: Routes) {
   routes.signedIn({ method: 'get', path: '/projects', response: projectListSchema }, async ({ session }) => {
     const memberships = await db.projectMember.findMany({
       where: { userId: session.userId },
@@ -56,6 +57,7 @@ export function projectRoutes({ db }: Deps, routes: Routes) {
             environments: { create: defaultEnvironments },
           },
         });
+        await createProjectKey(tx, config.keyring, project.id);
         await audit(tx, { action: 'project.created', meta, actorId: userId, projectId: project.id });
         return { ...project, role: 'OWNER' };
       }),

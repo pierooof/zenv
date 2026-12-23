@@ -18,6 +18,7 @@ export const errorCodes = [
   'LIMIT_REACHED',
   'PAYLOAD_TOO_LARGE',
   'RATE_LIMITED',
+  'INTEGRITY_ERROR',
   'INTERNAL_ERROR',
 ] as const;
 

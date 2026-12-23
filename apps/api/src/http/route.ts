@@ -4,6 +4,8 @@ import type { Action } from '@zenv/shared';
 import type { Deps, RequestMeta } from '../deps.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
 import { audit } from '../modules/audit/index.ts';
+import { IntegrityError } from '../modules/crypto/index.ts';
+import { HttpError } from './errors.ts';
 import { authenticate, requireRecentPassword, type Session } from '../modules/auth/session.ts';
 import { type Access, AccessDenied, authorize } from '../modules/projects/authorize.ts';
 
@@ -124,6 +126,14 @@ export function createRoutes(deps: Deps) {
               ...(e && { environmentId: e }),
               metadata: { permission: error.action },
             });
+          }
+          if (error instanceof IntegrityError) {
+            deps.logger.error({ requestId: ctx.meta.requestId, projectId: p }, 'fallo de integridad');
+            await audit(deps.db, {
+              action: 'integrity.failed', outcome: 'FAILURE', meta: ctx.meta, actorId: session.userId, projectId: p,
+              ...(e && { environmentId: e }),
+            });
+            throw new HttpError(500, 'INTEGRITY_ERROR', 'Este dato está dañado o ha sido alterado');
           }
           throw error;
         }

@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
 import { z } from 'zod';
+import { keyringSchema } from './modules/crypto/index.ts';
 
 const secretFile = z.string().min(1).transform((path, ctx) => {
   try {
@@ -23,7 +24,7 @@ const keyFile = z
   })
   .pipe(secretFile);
 
-export const key256 = z.base64().transform((text, ctx) => {
+const key256 = z.base64().transform((text, ctx) => {
   const key = Buffer.from(text, 'base64');
   if (key.length === 32) return key;
   ctx.addIssue({ code: 'custom', message: 'la clave debe tener 32 bytes en base64' });
@@ -41,6 +42,7 @@ const schema = z
       }),
     DATABASE_URL_FILE: secretFile,
     JWT_KEY_FILE: keyFile.pipe(key256),
+    KEYRING_FILE: keyFile.pipe(keyringSchema),
     SMTP_HOST: z.string().min(1),
     SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
     SMTP_USER: z.string().min(1).optional(),
@@ -62,6 +64,7 @@ const schema = z
     appOrigin: env.APP_ORIGIN,
     databaseUrl: env.DATABASE_URL_FILE,
     jwtKey: env.JWT_KEY_FILE,
+    keyring: env.KEYRING_FILE,
     smtp: {
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
@@ -78,10 +81,18 @@ const schema = z
 
 export type Config = z.infer<typeof schema>;
 
-export function loadConfig(env: NodeJS.ProcessEnv): Config {
+export const loadConfig = (env: NodeJS.ProcessEnv): Config => parseEnv(schema, env);
+
+/** Lo mínimo para las órdenes de servidor, que usan el rol zenv_ops. */
+export const loadOpsConfig = (env: NodeJS.ProcessEnv) =>
+  parseEnv(z.object({ OPS_DATABASE_URL_FILE: secretFile, KEYRING_FILE: keyFile.pipe(keyringSchema) }), env);
+
+export const readKeyring = (path: string) => parseEnv(z.object({ KEYRING_FILE: keyFile.pipe(keyringSchema) }), { KEYRING_FILE: path }).KEYRING_FILE;
+
+function parseEnv<T extends z.ZodType>(envSchema: T, env: NodeJS.ProcessEnv): z.output<T> {
   // Docker Compose pasa como texto vacío las variables opcionales sin definir.
   const defined = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ''));
-  const result = schema.safeParse(defined);
+  const result = envSchema.safeParse(defined);
   if (result.success) return result.data;
   // Solo nombres y motivos: el valor recibido podría ser un secreto.
   const problems = result.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`);

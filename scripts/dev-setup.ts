@@ -22,6 +22,7 @@ const password = () => randomBytes(24).toString('hex');
 ensure('.env', () => copyFileSync('.env.example', '.env'));
 secret('postgres_password', password());
 key('zenv_jwt_key', randomBytes(32).toString('base64'));
+key('zenv_keyring', JSON.stringify({ active: 'k1', keys: { k1: randomBytes(32).toString('base64') } }));
 for (const role of ['migrator', 'app', 'ops']) {
   secret(`zenv_${role}_password`, password());
   const saved = readFileSync(`.secrets/zenv_${role}_password`, 'utf8');

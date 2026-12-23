@@ -18,6 +18,7 @@ export default defineConfig({
       APP_ORIGIN: baseURL,
       DATABASE_URL_FILE: '.secrets/zenv_test_app_url',
       JWT_KEY_FILE: '.secrets/zenv_jwt_key',
+      KEYRING_FILE: '.secrets/zenv_keyring',
       SMTP_HOST: '127.0.0.1',
       SMTP_PORT: '51025',
       MAIL_FROM: 'Zenv <no-reply@zenv.localhost>',

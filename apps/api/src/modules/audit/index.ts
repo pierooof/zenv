@@ -33,6 +33,9 @@ const metadataSchemas = {
   'environment.created': environment,
   'environment.updated': z.strictObject({ from: environment, to: environment }),
   'environment.deleted': z.strictObject({ name: z.string() }),
+  'integrity.failed': none,
+  'keys.rotation_started': z.strictObject({ kind: z.enum(['KEK', 'DEK']) }),
+  'keys.rotation_completed': z.strictObject({ kind: z.enum(['KEK', 'DEK']) }),
   'access.denied': z.strictObject({ permission: z.string() }),
 };
 

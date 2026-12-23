@@ -844,7 +844,7 @@ La KEK y la clave JWT son independientes y aleatorias. Ninguna se deriva de una 
 
 ### 13.4 Rotar una DEK
 
-1. `zenv keys rotate-dek --project <id>` o `--all`. Un bloqueo consultivo impide dos rotaciones a la vez.
+1. `zenv keys rotate-dek <id>` o `--all`. Los lotes se toman con `SKIP LOCKED`: dos rotaciones a la vez se reparten el trabajo sin repetirlo.
 2. Con el proyecto bloqueado (`FOR UPDATE`), se crea la nueva DEK como `ACTIVE` y la anterior pasa a `RETIRING`. Desde entonces se escribe con la nueva y se lee con ambas.
 3. Se recifran las versiones en lotes de 100, historial incluido, cada lote en su transacción. El AAD cambia porque incluye `keyVersion`.
 4. Con el proyecto bloqueado de nuevo, si ninguna versión usa la antigua, se borra.

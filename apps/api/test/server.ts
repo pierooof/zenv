@@ -7,8 +7,11 @@ import { createApi } from '../src/api.ts';
 import { createApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
 import type { Mail } from '../src/mailer.ts';
+import type { Keyring } from '../src/modules/crypto/index.ts';
 import { connect } from './db.ts';
 
+/** Fijo: todas las pruebas comparten base de datos. */
+export const testKeyring: Keyring = { active: 'k1', keys: { k1: Buffer.alloc(32, 1) } };
 export const origin = 'https://zenv.test';
 export const password = 'una frase larga y segura';
 
@@ -19,6 +22,7 @@ export async function startServer(overrides: Partial<Config> = {}) {
   const config = {
     appOrigin: origin,
     jwtKey: randomBytes(32),
+    keyring: testKeyring,
     registrationEnabled: true,
     demoMode: false,
     trustProxy: 1,
