@@ -20,7 +20,9 @@ test('un desplegable se usa con el teclado', async ({ page, browserName }) => {
   await newProject(page);
   await page.getByLabel('Entorno').focus();
   await page.keyboard.press('Space');
-  await expect(page.getByRole('option', { name: 'Staging' })).toBeVisible();
+  const staging = page.getByRole('option', { name: 'Staging' });
+  await expect(staging).toBeVisible();
+  await expect(staging).toHaveCSS('font-size', '15px');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Entorno')).toHaveValue(/.+/);
