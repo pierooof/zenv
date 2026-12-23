@@ -36,6 +36,8 @@ const metadataSchemas = {
   'environment.deleted': z.strictObject({ name: z.string() }),
   'environment.duplicated': z.strictObject({ from: z.string(), to: z.string(), ...counts }),
   'environment.compared': z.strictObject({ left: z.string(), right: z.string() }),
+  'environment.imported': z.strictObject(counts),
+  'environment.exported': z.strictObject({ count: z.number() }),
   'variable.created': z.strictObject({ name: z.string() }),
   'variable.updated': z.strictObject({ name: z.string(), fromVersion: z.number(), toVersion: z.number(), changed: z.array(z.string()) }),
   'variable.deleted': z.strictObject({ name: z.string() }),

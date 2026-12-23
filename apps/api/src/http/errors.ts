@@ -24,7 +24,7 @@ export class HttpError extends Error {
 function toHttpError(error: unknown): HttpError | undefined {
   if (error instanceof HttpError) return error;
   if (error instanceof ZodError) {
-    const details = error.issues.map((i) => ({ path: i.path.join('.'), code: i.code }));
+    const details = error.issues.map((i) => ({ path: i.path.join('.'), code: String((i.code === 'custom' && i.params?.['code']) || i.code) }));
     return new HttpError(400, 'VALIDATION_ERROR', 'Los datos enviados no son válidos', details);
   }
   // Errores de cliente de Express y body-parser. Su mensaje puede citar el cuerpo recibido.

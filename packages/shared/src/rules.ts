@@ -7,6 +7,7 @@ export const LIMITS = {
   membersPerProject: 50,
   variablesPerEnvironment: 500,
   valueBytes: 32 * 1024,
+  importBytes: 256 * 1024,
 } as const;
 
 export const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;

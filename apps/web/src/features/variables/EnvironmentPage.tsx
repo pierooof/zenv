@@ -10,6 +10,7 @@ import { queryClient } from '../../lib/session.ts';
 import { useEnvironments, useProject } from '../projects/useProject.ts';
 import { DuplicateDialog } from './DuplicateDialog.tsx';
 import { SecretValue } from './SecretValue.tsx';
+import { ExportDialog, ImportDialog } from './TransferDialogs.tsx';
 import { NewVariableDialog } from './VariableDialog.tsx';
 import { VariablePanel } from './VariablePanel.tsx';
 
@@ -60,7 +61,7 @@ function EnvironmentView({ environmentId }: { environmentId: string }) {
   const variables = useQuery({ queryKey, queryFn: () => api<Variable[]>('GET', `${path}/variables`) });
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<'new' | 'duplicate' | null>(null);
+  const [dialog, setDialog] = useState<'new' | 'duplicate' | 'import' | 'export' | null>(null);
   const searchBox = useRef<HTMLInputElement>(null);
   const close = () => {
     document.querySelector<HTMLElement>(`[data-row="${selectedId}"]`)?.focus();
@@ -84,6 +85,8 @@ function EnvironmentView({ environmentId }: { environmentId: string }) {
       <PageTitle
         actions={
           <>
+            {canWrite && <Button onClick={() => setDialog('import')}>Importar</Button>}
+            {canReveal && <Button onClick={() => setDialog('export')}>Exportar</Button>}
             {canReveal && <Button onClick={() => setDialog('duplicate')}>Duplicar</Button>}
             {canWrite && <Button variant="primary" onClick={() => setDialog('new')}>Nueva variable</Button>}
           </>
@@ -150,6 +153,8 @@ function EnvironmentView({ environmentId }: { environmentId: string }) {
         )}
       </div>
       {dialog === 'new' && <NewVariableDialog path={path} onSaved={refresh} onClose={() => setDialog(null)} />}
+      {dialog === 'import' && <ImportDialog environment={environment} onSaved={refresh} onClose={() => setDialog(null)} />}
+      {dialog === 'export' && <ExportDialog environment={environment} onClose={() => setDialog(null)} />}
       {dialog === 'duplicate' && <DuplicateDialog source={environment} environments={environments.data ?? []} onClose={() => setDialog(null)} />}
     </>
   );

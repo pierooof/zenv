@@ -143,6 +143,8 @@ function validBody(path: string) {
   if (path.endsWith('/variables')) return { name: 'A', value: '' };
   if (path.endsWith('/variables/:v')) return { expectedVersion: 1 };
   if (path.endsWith('/duplicate')) return { target: { newName: 'QA' } };
+  if (path.endsWith('/preview')) return { content: '' };
+  if (path.endsWith('/import')) return { content: '', strategy: 'skip', expectedVersions: {} };
   if (path.endsWith('/compare')) return { left: randomUUID(), right: randomUUID() };
   return {};
 }

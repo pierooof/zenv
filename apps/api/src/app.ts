@@ -13,6 +13,9 @@ type Deps = {
   api: Router;
 };
 
+const json = express.json({ limit: '256kb' });
+const largeJson = express.json({ limit: '1mb' });
+
 export function createApp({ config, logger, checkDatabase, webDist, api }: Deps) {
   const app = express();
   app.set('trust proxy', config.trustProxy);
@@ -37,7 +40,8 @@ export function createApp({ config, logger, checkDatabase, webDist, api }: Deps)
       next();
     },
     requireSameOrigin(config.appOrigin),
-    express.json({ limit: '256kb' }),
+    // Un archivo de 256 KiB ocupa más dentro de JSON. El resto de rutas mantiene el límite pequeño.
+    (req, res, next) => (/\/import(\/preview)?$/.test(req.path) ? largeJson : json)(req, res, next),
   );
   app.use('/api/v1', api);
   app.use('/api', () => {

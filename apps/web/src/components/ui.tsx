@@ -118,7 +118,7 @@ export function PageTitle({ children, actions }: { children: ReactNode; actions?
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-lg font-semibold">{children}</h1>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }

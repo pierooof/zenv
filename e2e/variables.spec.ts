@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, signUp, test } from './helpers.ts';
 
@@ -86,4 +87,25 @@ test('duplicar un entorno, comparar y eliminar', async ({ page }) => {
   await expect(page.getByRole('row', { name: /SOLO_DEV/ })).toContainText('Falta en Staging');
   await page.getByLabel('Solo diferencias').check();
   await expect(page.getByRole('row', { name: /API_KEY/ })).toHaveCount(0);
+});
+
+test('importar con errores, corregir, y exportar lo mismo', async ({ page }) => {
+  await newProject(page);
+  await page.getByRole('button', { name: 'Importar' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Archivo .env').setInputFiles({ name: '.env', mimeType: 'text/plain', buffer: Buffer.from('A=1\nA=2\n') });
+  await dialog.getByRole('button', { name: 'Revisar' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Línea 2: el nombre está repetido (ya aparece en la línea 1)');
+  await expect(dialog.getByRole('button', { name: 'Importar' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Volver' }).click();
+  await dialog.getByLabel('O pega el contenido').fill("A=1\nB='dos palabras'\n");
+  await dialog.getByRole('button', { name: 'Revisar' }).click();
+  await dialog.getByRole('button', { name: 'Importar' }).click();
+  await expect(dialog.getByText('2 creadas')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cerrar' }).click();
+
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Descargar' }).click()]);
+  expect(file.suggestedFilename()).toBe('api-pagos.development.env');
+  expect(readFileSync(await file.path(), 'utf8')).toBe("A=1\nB='dos palabras'\n");
 });
