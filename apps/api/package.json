@@ -1,0 +1,22 @@
+{
+  "name": "@zenv/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@zenv/shared": "workspace:*",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "prisma": "7.10.1"
+  }
+}

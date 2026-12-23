@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+:root {
+  --canvas: #fcfcfb;
+  --ink: #1b1d1c;
+  --muted: #5f6663;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #121413;
+    --ink: #e8ebe9;
+    --muted: #9aa39f;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+}
+
+body {
+  @apply bg-canvas text-ink antialiased;
+}
