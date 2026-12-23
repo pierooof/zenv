@@ -14,6 +14,7 @@ export DATABASE_URL_FILE="$secrets/zenv_app_url" OPS_DATABASE_URL_FILE="$secrets
 export JWT_KEY_FILE="$secrets/zenv_jwt_key" KEYRING_FILE="$secrets/zenv_keyring"
 
 if [ -n "${RESEND_API_KEY:-}" ]; then
+  rm -f /tmp/resend_api_key
   (umask 077 && printf '%s' "$RESEND_API_KEY" >/tmp/resend_api_key)
   chown 10001 /tmp/resend_api_key
   export RESEND_API_KEY_FILE=/tmp/resend_api_key
