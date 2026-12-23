@@ -138,7 +138,7 @@ La búsqueda se hace en el navegador sobre el listado ya cargado, que tiene 500 
 | RNF-02 | La aplicación no arranca con claves ausentes, mal formadas o con permisos de archivo abiertos | T-CIF-06 |
 | RNF-03 | Un valor cifrado alterado o movido nunca se devuelve | T-INT-01, T-INT-02 |
 | RNF-04 | Cada endpoint declara su permiso; sin declaración se deniega | T-PER-02 |
-| RNF-05 | Listar 500 variables en menos de 300 ms (p95) en un VPS de 2 vCPU | Medición en la fase 11. Es un objetivo, aún sin medir |
+| RNF-05 | Listar 500 variables en menos de 300 ms (p95) en un VPS de 2 vCPU | Medido en desarrollo (28 hilos), no en un VPS: 9 ms con valores ocultos y 20 ms descifrando los 500 |
 | RNF-06 | Pérdida máxima de datos de 24 h; recuperación en menos de 4 h | Simulacro de restauración en la fase 12 |
 | RNF-07 | Accesibilidad WCAG 2.2 AA en los flujos principales | Revisión con teclado y contraste en la fase 11 |
 | RNF-08 | Últimas dos versiones de Chrome, Firefox, Edge y Safari | Playwright en Chromium, Firefox y WebKit |
@@ -906,7 +906,7 @@ Cada miembro tiene un rol por proyecto. La protección del entorno restringe el 
 |---|---|
 | Comparar Development con Production para adivinar valores | `EQUAL` y `DIFFERENT` exigen `variable.reveal` en ambos entornos |
 | Desmarcar «sensible» para ver un valor | Exige `variable.write`, que va siempre con `variable.reveal`. Se audita |
-| Duplicar Production en un entorno normal | Exige acceso a ambos, contraseña reciente y confirmar el aviso |
+| Duplicar Production en un entorno normal | Exige acceso a ambos, contraseña reciente y confirmar el aviso. Las copias quedan como sensibles |
 | Desproteger un entorno | Solo Admin y Owner, con contraseña reciente. Se audita |
 | Vista previa de importación (`UNCHANGED`) | Exige `variable.write` en ese entorno |
 | Errores y logs | Sin contenido del usuario |
@@ -1060,7 +1060,7 @@ Hay unos segundos de interrupción por despliegue, aceptables con una sola insta
 
 ### 17.5 Desarrollo local
 
-`compose.dev.yml` levanta PostgreSQL y Mailpit. Vite redirige `/api` a Express. Chrome y Firefox aceptan cookies `Secure` en `http://localhost`; Safari puede no hacerlo, así que WebKit se prueba con HTTPS local.
+`compose.dev.yml` levanta PostgreSQL y Mailpit. Vite redirige `/api` a Express. Chrome y Firefox aceptan cookies `Secure` en `http://localhost`; Safari no lo hace, así que las pruebas de navegador usan HTTPS local.
 
 ## 18. Variables de entorno
 

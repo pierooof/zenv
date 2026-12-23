@@ -61,4 +61,13 @@ export async function logIn(page: Page, email: string, pass = password) {
   await page.getByRole('button', { name: 'Entrar' }).click();
 }
 
+/** Cuenta nueva con un proyecto abierto en Development. */
+export async function newProject(page: Page) {
+  await signUp(page);
+  await page.getByRole('button', { name: 'Nuevo proyecto' }).click();
+  await page.getByLabel('Nombre').fill('api-pagos');
+  await page.getByRole('button', { name: 'Crear proyecto' }).click();
+  await expect(page.getByText('Este entorno aún no tiene variables')).toBeVisible();
+}
+
 export { expect };

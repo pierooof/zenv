@@ -137,13 +137,14 @@ test('T-ENT-02: duplicar recifra, omite o sobrescribe', async () => {
 test('T-ENT-02: duplicar un entorno protegido exige permiso, contraseña y confirmación', async () => {
   const { owner, p, dev, prod } = await setup();
   const developer = await s.addMember(owner, p, 'DEVELOPER');
-  await create(owner, prod.variables, 'A', 'x');
+  await create(owner, prod.variables, 'A', 'x', { isSensitive: false });
   const toDev = { target: { environmentId: dev.id, strategy: 'skip' } };
   expectError(await developer.post(`${prod.path}/duplicate`, toDev), 403, 'FORBIDDEN');
   expectError(await developer.post(`${dev.path}/duplicate`, { target: { environmentId: prod.id, strategy: 'skip' } }), 403, 'FORBIDDEN');
   expectError(await developer.post(`${dev.path}/duplicate`, { target: { newName: 'QA' } }), 403, 'FORBIDDEN');
   expectError(await owner.post(`${prod.path}/duplicate`, toDev), 422, 'CONFIRMATION_REQUIRED');
   expect((await owner.post(`${prod.path}/duplicate`, { ...toDev, acceptUnprotected: true })).body.created).toBe(1);
+  expect((await owner.get(dev.variables)).body[0]).toMatchObject({ isSensitive: true, value: null });
 
   const created = await owner.post(`${prod.path}/duplicate`, { target: { newName: 'Copia' } });
   expect(await s.db.environment.findUnique({ where: { id: created.body.environmentId } })).toMatchObject({ name: 'Copia', isProtected: true });

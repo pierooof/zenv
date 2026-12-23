@@ -33,7 +33,8 @@ export function copyRoutes({ config: { keyring } }: Deps, routes: Routes) {
       }
       const { environment: destination } = await authorize(tx, userId, projectId, 'variable.write', environmentId);
       if (environmentId === source.id) throw new HttpError(400, 'VALIDATION_ERROR', 'Elige un entorno distinto');
-      if (source.isProtected && !destination!.isProtected && !acceptUnprotected) {
+      const losesProtection = source.isProtected && !destination!.isProtected;
+      if (losesProtection && !acceptUnprotected) {
         throw new HttpError(422, 'CONFIRMATION_REQUIRED', 'Confirma que quieres copiar valores protegidos a un entorno sin proteger');
       }
 
@@ -47,7 +48,9 @@ export function copyRoutes({ config: { keyring } }: Deps, routes: Routes) {
 
         const added = from.filter((v) => !existing.has(v.name));
         await insertVariables(tx, cipher, scope, added.map((v) => ({
-          name: v.name, value: fromValues.get(v.id)!, description: v.description, isSensitive: v.isSensitive,
+          name: v.name, value: fromValues.get(v.id)!, description: v.description,
+          // Fuera del entorno protegido, un valor no sensible lo vería hasta un Viewer.
+          isSensitive: v.isSensitive || losesProtection,
         })));
         let updated = 0;
         if ('strategy' in target && target.strategy === 'overwrite') {
@@ -56,7 +59,7 @@ export function copyRoutes({ config: { keyring } }: Deps, routes: Routes) {
             const value = fromValues.get(variable.id)!;
             if (!current || toValues.get(current.id) === value) continue;
             // Un valor sensible sigue siéndolo en el destino.
-            const isSensitive = current.isSensitive || variable.isSensitive;
+            const isSensitive = current.isSensitive || variable.isSensitive || losesProtection;
             await updateVariable(tx, cipher, scope, { variable: current, expectedVersion: current.currentVersion, value, isSensitive });
             updated++;
           }

@@ -1,14 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { expect, signUp, test } from './helpers.ts';
-
-async function newProject(page: Page) {
-  await signUp(page);
-  await page.getByRole('button', { name: 'Nuevo proyecto' }).click();
-  await page.getByLabel('Nombre').fill('api-pagos');
-  await page.getByRole('button', { name: 'Crear proyecto' }).click();
-  await expect(page.getByText('Este entorno aún no tiene variables')).toBeVisible();
-}
+import { expect, newProject, test } from './helpers.ts';
 
 async function addVariable(page: Page, name: string, value: string, sensitive = true) {
   await page.getByRole('button', { name: 'Nueva variable' }).click();

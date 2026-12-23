@@ -53,12 +53,15 @@ test('T-INT-02: un valor fuera de su sitio no se descifra', async () => {
 });
 
 test('T-ROT-01: rotar la KEK conserva los valores y deja de usar la anterior', async () => {
+  await expect(assertKeyringComplete(s.db, testKeyring)).resolves.toBeUndefined();
   const { projectId, read } = await seed(2);
   // Las demás pruebas comparten la base de datos y no conocen k2.
   onTestFinished(async () => void (await s.db.project.delete({ where: { id: projectId } })));
   const k2 = randomBytes(32);
   const both: Keyring = { active: 'k2', keys: { ...testKeyring.keys, k2 } };
-  expect(await rewrapKeys(ops, both, projectId)).toBe(1);
+  // Dos a la vez: solo una recifra la clave.
+  const counts = await Promise.all([rewrapKeys(ops, both, projectId), rewrapKeys(ops, both, projectId)]);
+  expect(counts.toSorted()).toEqual([0, 1]);
   expect(await rewrapKeys(ops, both, projectId)).toBe(0);
   expect(await read({ active: 'k2', keys: { k2 } })).toEqual(['v1', 'v2']);
   await expect(assertKeyringComplete(s.db, { active: 'k9', keys: { k9: k2 } })).rejects.toThrow(/k1/);
@@ -102,4 +105,31 @@ test('la verificación encuentra los valores dañados y no muestra ninguno', asy
   });
   const { failures } = await verifyAll(ops, testKeyring);
   expect(failures.filter((f) => f.includes(projectId))).toEqual([`proyecto ${projectId}, variable ${variable.id}, versión 2`]);
+});
+
+test('la verificación no confunde una clave maestra ausente con un dato dañado', async () => {
+  await seed();
+  await expect(verifyAll(ops, { active: 'k9', keys: { k9: randomBytes(32) } })).rejects.toThrow('Falta la clave maestra');
+});
+
+test('T-ROT-03: no retira la clave anterior mientras quede un valor sin recifrar', async () => {
+  const { projectId, read } = await seed(2);
+  await ops.$transaction(async (tx) => {
+    // Otra rotación tiene tomada una fila.
+    await tx.$queryRaw`SELECT 1 FROM variable_versions WHERE project_id = ${projectId}::uuid AND version = 1 FOR UPDATE`;
+    await expect(rotateProjectKey(ops, testKeyring, projectId)).rejects.toThrow('Quedan versiones por recifrar');
+  });
+  expect(await read()).toEqual(values(2));
+  expect(await rotateProjectKey(ops, testKeyring, projectId)).toBe(1);
+  expect(await read()).toEqual(values(2));
+});
+
+test('sin clave activa no se cifra, y sin la clave de un valor no se lee', async () => {
+  const { projectId, context } = await seed();
+  await expect(rotateProjectKey(ops, testKeyring, randomUUID())).rejects.toThrow('no tiene clave');
+  await ops.projectKey.updateMany({ where: { projectId }, data: { status: 'RETIRING' } });
+  const use = (run: Parameters<typeof withProjectCipher>[3]) => s.db.$transaction((tx) => withProjectCipher(tx, testKeyring, projectId, run));
+  await expect(use(async (cipher) => cipher.encrypt(context(1), 'x'))).rejects.toThrow('clave activa');
+  const row = await s.db.variableVersion.findFirstOrThrow({ where: { projectId } });
+  await expect(use(async (cipher) => cipher.decrypt(context(1), { ...row, keyVersion: 7 }))).rejects.toThrow(IntegrityError);
 });

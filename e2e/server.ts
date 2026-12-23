@@ -1,0 +1,30 @@
+// La aplicación detrás de HTTPS, como en producción: WebKit no guarda cookies Secure sin él.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { request } from 'node:http';
+import { createServer } from 'node:https';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const dir = mkdtempSync(join(tmpdir(), 'zenv-e2e-'));
+const [key, cert] = [join(dir, 'key.pem'), join(dir, 'cert.pem')];
+execFileSync('openssl', [
+  'req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1', '-nodes', '-days', '1',
+  '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', key, '-out', cert,
+], { stdio: 'ignore' });
+const tls = { key: readFileSync(key), cert: readFileSync(cert) };
+rmSync(dir, { recursive: true });
+
+createServer(tls, (req, res) => {
+  const upstream = request(
+    { port: process.env['PORT'], host: '127.0.0.1', method: req.method, path: req.url, headers: req.headers },
+    (response) => {
+      res.writeHead(response.statusCode ?? 502, response.headers);
+      response.pipe(res);
+    },
+  );
+  upstream.on('error', () => res.destroy());
+  req.pipe(upstream);
+}).listen(new URL(process.env['APP_ORIGIN'] ?? '').port);
+
+await import('../apps/api/src/server.ts');

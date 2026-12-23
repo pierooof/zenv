@@ -1,7 +1,7 @@
 import { expect, mailLink, signUp, test } from './helpers.ts';
 
 test('crear un proyecto, invitar y eliminar', async ({ page, browser }) => {
-  const guestContext = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': '10.99.0.1' } });
+  const guestContext = await browser.newContext({ ignoreHTTPSErrors: true, extraHTTPHeaders: { 'x-forwarded-for': '10.99.0.1' } });
   const guest = await guestContext.newPage();
   const guestEmail = await signUp(guest, 'Luis');
   await signUp(page);

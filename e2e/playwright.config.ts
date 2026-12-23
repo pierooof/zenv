@@ -1,17 +1,22 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 3100;
-const baseURL = `http://localhost:${port}`;
+const baseURL = 'https://localhost:3143';
 
 export default defineConfig({
   testDir: '.',
   forbidOnly: !!process.env['CI'],
-  use: { baseURL, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  use: { baseURL, ignoreHTTPSErrors: true, trace: 'retain-on-failure' },
+  projects: [
+    { name: 'chromium', use: devices['Desktop Chrome'] },
+    { name: 'firefox', use: devices['Desktop Firefox'] },
+    { name: 'webkit', use: devices['Desktop Safari'] },
+  ],
   webServer: {
-    command: 'node apps/api/src/server.ts',
+    command: 'node e2e/server.ts',
     cwd: '..',
     url: `${baseURL}/healthz`,
+    ignoreHTTPSErrors: true,
     env: {
       NODE_ENV: 'test',
       PORT: String(port),

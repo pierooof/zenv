@@ -68,8 +68,8 @@ export async function rotateProjectKey(db: Db, keyring: Keyring, projectId: stri
     if (await tx.variableVersion.count({ where: { projectId, keyVersion: { not: active } } })) {
       throw new Error('Quedan versiones por recifrar. Vuelve a ejecutar la orden');
     }
-    const { count } = await tx.projectKey.deleteMany({ where: { projectId, status: 'RETIRING' } });
-    if (count) await audit(tx, { action: 'keys.rotation_completed', meta, projectId, metadata: { kind: 'DEK' } });
+    await tx.projectKey.deleteMany({ where: { projectId, status: 'RETIRING' } });
+    await audit(tx, { action: 'keys.rotation_completed', meta, projectId, metadata: { kind: 'DEK' } });
   });
   return total;
 }
