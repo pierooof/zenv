@@ -21,7 +21,7 @@ export function AuthLayout({ title, children, footer }: { title: string; childre
     <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1">
       <title>{`${title} · Zenv`}</title>
       <header className="flex items-center gap-4 overflow-hidden bg-open p-5 text-open-ink lg:flex-col lg:items-start lg:justify-between lg:gap-8 lg:p-10">
-        <Sign kind="zenv" className="size-28 shrink-0 lg:-ml-[4%] lg:h-auto lg:w-[min(100%,78dvh)]" />
+        <Sign kind="zenv" className="size-28 shrink-0 lg:-ml-[4%] lg:h-auto lg:w-[min(100%,62dvh)]" />
         <p className="lg:max-w-md lg:text-xl">
           <strong className="display block text-3xl lg:mb-2 lg:text-6xl">Zenv</strong>
           Variables de entorno cifradas. Cada lectura queda registrada.
