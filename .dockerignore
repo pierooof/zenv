@@ -12,3 +12,6 @@
 **/*.test.ts
 **/.env*
 **/.secrets
+!deploy/railway.sh
+!deploy/create-secrets.sh
+!deploy/postgres-init

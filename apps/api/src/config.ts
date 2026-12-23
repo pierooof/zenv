@@ -43,19 +43,27 @@ const schema = z
     DATABASE_URL_FILE: secretFile,
     JWT_KEY_FILE: keyFile.pipe(key256),
     KEYRING_FILE: keyFile.pipe(keyringSchema),
-    SMTP_HOST: z.string().min(1),
+    RESEND_API_KEY_FILE: secretFile.optional(),
+    SMTP_HOST: z.string().min(1).optional(),
     SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
     SMTP_USER: z.string().min(1).optional(),
     SMTP_PASSWORD_FILE: secretFile.optional(),
     MAIL_FROM: z.string().min(3),
     REGISTRATION_ENABLED: z.stringbool().default(false),
     DEMO_MODE: z.stringbool().default(false),
-    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    // Número de proxies o, si se puede llegar a la aplicación sin pasar por todos, sus redes.
+    TRUST_PROXY: z
+      .union([z.string().regex(/^\d+$/).transform(Number), z.string().transform((list) => list.split(','))])
+      .default(0),
     LOG_LEVEL: z.enum(['silent', 'fatal', 'error', 'warn', 'info', 'debug']).default('info'),
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.APP_ORIGIN.startsWith('https://'), {
     path: ['APP_ORIGIN'],
     message: 'debe usar https en producción',
+  })
+  .refine((env) => env.RESEND_API_KEY_FILE || env.SMTP_HOST, {
+    path: ['SMTP_HOST'],
+    message: 'indica un servidor SMTP o RESEND_API_KEY_FILE',
   })
   .transform((env) => ({
     port: env.PORT,
@@ -65,6 +73,7 @@ const schema = z
     databaseUrl: env.DATABASE_URL_FILE,
     jwtKey: env.JWT_KEY_FILE,
     keyring: env.KEYRING_FILE,
+    resendKey: env.RESEND_API_KEY_FILE,
     smtp: {
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,

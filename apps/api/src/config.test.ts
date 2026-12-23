@@ -74,3 +74,11 @@ test('T-CIF-06: rechaza un archivo de claves maestras mal formado', () => {
   expect(() => loadConfig(valid)).toThrow('KEYRING_FILE');
   expect(() => loadConfig(valid)).not.toThrow('marcador-secreto');
 });
+
+test('admite redes de proxies y exige una forma de enviar correo', () => {
+  keyring({ active: 'k1', keys: { k1: jwtKey.toString('base64') } });
+  expect(loadConfig({ ...valid, TRUST_PROXY: '1' }).trustProxy).toBe(1);
+  expect(loadConfig({ ...valid, TRUST_PROXY: '100.64.0.0/10,2400:cb00::/32' }).trustProxy).toEqual(['100.64.0.0/10', '2400:cb00::/32']);
+  expect(() => loadConfig({ ...valid, SMTP_HOST: '' })).toThrow('SMTP_HOST');
+  expect(loadConfig({ ...valid, SMTP_HOST: '', RESEND_API_KEY_FILE: urlFile }).resendKey).toBeDefined();
+});

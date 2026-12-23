@@ -10,13 +10,13 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 # Sin el paquete raíz (herramientas de desarrollo) ni otra copia de Node.
-RUN --mount=type=cache,target=/store pnpm install --store-dir /store --fetch-timeout 10000 --no-runtime --frozen-lockfile --prod=false --filter @zenv/api... --filter @zenv/web...
+RUN pnpm install --store-dir /store --fetch-timeout 10000 --no-runtime --frozen-lockfile --prod=false --filter @zenv/api... --filter @zenv/web...
 COPY . .
 RUN cd apps/api && node_modules/.bin/prisma generate && cd ../web && node_modules/.bin/vite build
 
 # Solo las dependencias de ejecución de la API.
 FROM build AS production
-RUN --mount=type=cache,target=/store rm -rf node_modules apps/*/node_modules packages/*/node_modules \
+RUN rm -rf node_modules apps/*/node_modules packages/*/node_modules \
   && pnpm install --store-dir /store --no-runtime --frozen-lockfile --prod --ignore-scripts --filter @zenv/api...
 
 # Lleva la CLI de Prisma, que la aplicación no necesita.
@@ -34,3 +34,8 @@ COPY --from=production /zenv/apps/web/dist apps/web/dist
 USER 10001:10001
 EXPOSE 3000
 CMD ["node", "apps/api/src/server.ts"]
+
+# Railway construye la última etapa: un solo contenedor que se prepara y migra al arrancar.
+FROM build AS railway
+RUN apk add --no-cache postgresql18-client su-exec
+CMD ["deploy/railway.sh"]

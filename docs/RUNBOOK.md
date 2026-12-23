@@ -116,3 +116,13 @@ También acepta el identificador de un proyecto. Funciona con la aplicación en 
 | Se pierde la clave maestra y su copia | Los valores son irrecuperables. Hay que introducirlos de nuevo |
 
 Los logs están en `deploy/zenv.sh logs app`. No contienen valores, cuerpos ni cookies; cada respuesta de error lleva un `requestId` para localizarla.
+
+## Demo pública en Railway
+
+La demo vive en Railway, detrás de Cloudflare, y no sigue los pasos anteriores: `deploy/railway.sh` prepara los secretos, crea los roles, migra y arranca. Cada `push` a `main` la actualiza.
+
+- **Servicios:** `Postgres` y `zenv`. El segundo tiene un volumen en `/data`, con la clave maestra en `/data/secrets/zenv_keyring`. Si se borra ese volumen, los valores no se pueden recuperar.
+- **Variables que pones tú:** `RESEND_API_KEY`, en el servicio `zenv`.
+- **Órdenes de servidor:** con la CLI de Railway, `railway ssh` y después `sh deploy/railway.sh keys verify`, o cualquier otra orden de `zenv`.
+- **`TRUST_PROXY`** contiene la red interna de Railway y las [redes de Cloudflare](https://www.cloudflare.com/ips/). Si Cloudflare añade redes, hay que actualizarla o los límites por IP contarán la suya.
+- **Es una demo:** quien controle la cuenta de Railway tiene a la vez la base de datos y la clave maestra. Para secretos reales, usa la instalación en un servidor propio.

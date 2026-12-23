@@ -1076,14 +1076,15 @@ Los secretos se pasan como **ruta a un archivo**, nunca como valor.
 | `DATABASE_URL_FILE` | Sí | `/run/secrets/database_url` | Conexión, distinta para cada rol |
 | `KEYRING_FILE` | Sí | `/run/secrets/zenv_keyring` | Claves maestras |
 | `JWT_KEY_FILE` | Sí | `/run/secrets/zenv_jwt_key` | Clave de firma, 32 bytes en base64 |
-| `SMTP_HOST` | Sí | `smtp.example.com` | Servidor de correo |
+| `RESEND_API_KEY_FILE` | No | `/run/secrets/resend_api_key` | Envía por la API de Resend en lugar de SMTP |
+| `SMTP_HOST` | Si no hay Resend | `smtp.example.com` | Servidor de correo |
 | `SMTP_PORT` | No | `587` | Puerto SMTP |
 | `SMTP_USER` | No | `zenv` | Usuario SMTP |
 | `SMTP_PASSWORD_FILE` | No | `/run/secrets/smtp_password` | Contraseña SMTP |
 | `MAIL_FROM` | Sí | `Zenv <no-reply@example.com>` | Remitente |
 | `REGISTRATION_ENABLED` | No | `false` | Registro abierto. Por defecto, `false` |
 | `DEMO_MODE` | No | `false` | Muestra el aviso de no usar secretos reales |
-| `TRUST_PROXY` | No | `1` | Número de proxies de confianza |
+| `TRUST_PROXY` | No | `1` | Número de proxies de confianza, o sus redes separadas por comas |
 | `LOG_LEVEL` | No | `info` | Nivel de log |
 
 `config.ts` lo valida todo al arrancar y termina con un error claro que no muestra valores. `.env.example` se versiona; `.env` y `.secrets/` se ignoran.
