@@ -5,6 +5,7 @@ import type { Prisma } from '../../generated/prisma/client.ts';
 
 const none = z.strictObject({});
 const role = z.enum(roles);
+const counts = { created: z.number(), updated: z.number(), skipped: z.number() };
 const environment = z.strictObject({ name: z.string(), isProtected: z.boolean() });
 
 /** Datos que admite cada evento. Ninguno acepta valores de variables. */
@@ -33,6 +34,13 @@ const metadataSchemas = {
   'environment.created': environment,
   'environment.updated': z.strictObject({ from: environment, to: environment }),
   'environment.deleted': z.strictObject({ name: z.string() }),
+  'environment.duplicated': z.strictObject({ from: z.string(), to: z.string(), ...counts }),
+  'environment.compared': z.strictObject({ left: z.string(), right: z.string() }),
+  'variable.created': z.strictObject({ name: z.string() }),
+  'variable.updated': z.strictObject({ name: z.string(), fromVersion: z.number(), toVersion: z.number(), changed: z.array(z.string()) }),
+  'variable.deleted': z.strictObject({ name: z.string() }),
+  'variable.revealed': z.strictObject({ name: z.string(), version: z.number() }),
+  'variable.version_revealed': z.strictObject({ name: z.string(), version: z.number() }),
   'integrity.failed': none,
   'keys.rotation_started': z.strictObject({ kind: z.enum(['KEK', 'DEK']) }),
   'keys.rotation_completed': z.strictObject({ kind: z.enum(['KEK', 'DEK']) }),

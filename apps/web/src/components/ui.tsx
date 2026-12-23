@@ -1,4 +1,4 @@
-import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, useEffect, useId, useRef } from 'react';
+import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useEffect, useId, useRef } from 'react';
 import { ApiError } from '../lib/api.ts';
 
 const variants = {
@@ -40,6 +40,29 @@ export function Field({ label, hint, error, className = '', ...props }: FieldPro
       />
       {hint && <p id={`${id}-hint`} className="text-muted">{hint}</p>}
       {error && <p id={`${id}-error`} className="text-danger">{error}</p>}
+    </div>
+  );
+}
+
+export function TextArea({ label, className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string }) {
+  const id = useId();
+  return (
+    <div className="grid gap-1.5">
+      <label htmlFor={id} className="font-medium">{label}</label>
+      <textarea id={id} spellCheck={false} autoComplete="off" className={`${inputClass} font-mono ${className}`} {...props} />
+    </div>
+  );
+}
+
+export function Checkbox({ label, hint, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode }) {
+  const id = useId();
+  return (
+    <div>
+      <label className="flex items-center gap-2 font-medium">
+        <input type="checkbox" aria-describedby={hint ? id : undefined} className="size-4 accent-accent" {...props} />
+        {label}
+      </label>
+      {hint && <p id={id} className="mt-1 pl-6 text-muted">{hint}</p>}
     </div>
   );
 }

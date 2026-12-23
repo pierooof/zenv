@@ -9,6 +9,8 @@ import { InvitationPage } from './features/projects/InvitationPage.tsx';
 import { MembersPage } from './features/projects/MembersPage.tsx';
 import { ProjectLayout } from './features/projects/ProjectLayout.tsx';
 import { SettingsPage } from './features/projects/SettingsPage.tsx';
+import { ComparePage } from './features/variables/ComparePage.tsx';
+import { EnvironmentPage, FirstEnvironment } from './features/variables/EnvironmentPage.tsx';
 import { api } from './lib/api.ts';
 import { forgetSession, useConfig, useMe } from './lib/session.ts';
 
@@ -56,7 +58,10 @@ export function App() {
       <Route element={<Shell />}>
         <Route index element={<DashboardPage />} />
         <Route path="/proyectos/:projectId" element={<ProjectLayout />}>
-          <Route index element={<Navigate to="miembros" replace />} />
+          <Route index element={<FirstEnvironment />} />
+          <Route path="entornos" element={<FirstEnvironment />} />
+          <Route path="entornos/:environmentId" element={<EnvironmentPage />} />
+          <Route path="comparar" element={<ComparePage />} />
           <Route path="miembros" element={<MembersPage />} />
           <Route path="ajustes" element={<SettingsPage />} />
         </Route>

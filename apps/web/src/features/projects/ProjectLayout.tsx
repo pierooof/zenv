@@ -3,6 +3,8 @@ import { ErrorMessage, inputClass, Loading } from '../../components/ui.tsx';
 import { useProject, useProjects } from './useProject.ts';
 
 const tabs = [
+  { to: 'entornos', label: 'Variables' },
+  { to: 'comparar', label: 'Comparar' },
   { to: 'miembros', label: 'Miembros' },
   { to: 'ajustes', label: 'Ajustes' },
 ];

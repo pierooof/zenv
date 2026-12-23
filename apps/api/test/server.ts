@@ -108,12 +108,22 @@ export async function startServer(overrides: Partial<Config> = {}) {
     return guest;
   }
 
+  /** Rutas de los entornos que se crean con el proyecto. */
+  async function environments(user: SignedUp, p: string) {
+    const list = (await user.get(`/projects/${p}/environments`)).body as { id: string; name: string }[];
+    const find = (name: string) => {
+      const { id } = list.find((e) => e.name === name)!;
+      return { id, path: `/projects/${p}/environments/${id}`, variables: `/projects/${p}/environments/${id}/variables` };
+    };
+    return { dev: find('Development'), staging: find('Staging'), prod: find('Production') };
+  }
+
   /** Deja la sesión sin contraseña reciente. */
   const expireReauth = (user: SignedUp) =>
     db.session.updateMany({ where: { userId: user.id }, data: { reauthenticatedAt: new Date(0) } });
 
   return {
-    createProject, invite, addMember, expireReauth,
+    createProject, environments, invite, addMember, expireReauth,
     db, mails, logs, client, signUp, tokenFor, routes: api.routes, config,
     stop: async () => {
       server.close();

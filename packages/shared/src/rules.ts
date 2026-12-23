@@ -5,7 +5,11 @@ export const LIMITS = {
   projectsPerUser: 20,
   environmentsPerProject: 10,
   membersPerProject: 50,
+  variablesPerEnvironment: 500,
+  valueBytes: 32 * 1024,
 } as const;
+
+export const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** De menor a mayor: cada rol incluye los permisos de los anteriores. */
 export const roles = ['VIEWER', 'DEVELOPER', 'ADMIN', 'OWNER'] as const;

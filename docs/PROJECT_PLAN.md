@@ -712,7 +712,7 @@ Al exportar se elige el primer entrecomillado que conserve el valor exacto: sin 
 | `404` | No existe, o no eres miembro |
 | `409` | `VERSION_CONFLICT`, nombre repetido o cuenta que aún es Owner |
 | `413` | Cuerpo demasiado grande |
-| `422` | `VALUE_NOT_REPRESENTABLE` o límite del producto alcanzado |
+| `422` | `VALUE_NOT_REPRESENTABLE`, `CONFIRMATION_REQUIRED` o límite del producto alcanzado |
 | `429` | Rate limiting, con `Retry-After` |
 | `500` | Error interno, o `INTEGRITY_ERROR` sin detalles |
 

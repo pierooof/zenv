@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ConfirmButton } from '../../components/confirm.tsx';
 import { ProtectedBadge } from '../../components/ProtectedBadge.tsx';
-import { Button, Dialog, ErrorMessage, Field, Loading, Section } from '../../components/ui.tsx';
+import { Button, Checkbox, Dialog, ErrorMessage, Field, Loading, Section } from '../../components/ui.tsx';
 import { api } from '../../lib/api.ts';
 import { queryClient } from '../../lib/session.ts';
 import { useReauth } from '../auth/reauth.tsx';
@@ -33,15 +33,10 @@ function EnvironmentDialog({ environment, onClose }: { environment: Environment 
         }}
       >
         <Field label="Nombre" name="name" defaultValue={environment?.name ?? ''} required maxLength={50} autoComplete="off" />
-        <div>
-          <label className="flex items-center gap-2 font-medium">
-            <input type="checkbox" name="isProtected" defaultChecked={environment?.isProtected ?? false} aria-describedby="protected-hint" className="size-4 accent-accent" />
-            Protegido
-          </label>
-          <p id="protected-hint" className="mt-1 pl-6 text-muted">
-            Solo Owner y Admin acceden a sus valores, y deben confirmar su contraseña para verlos.
-          </p>
-        </div>
+        <Checkbox
+          label="Protegido" name="isProtected" defaultChecked={environment?.isProtected ?? false}
+          hint="Solo Owner y Admin acceden a sus valores, y deben confirmar su contraseña para verlos."
+        />
         <ErrorMessage error={save.error} />
         <div className="flex justify-end gap-2">
           <Button onClick={onClose}>Cancelar</Button>

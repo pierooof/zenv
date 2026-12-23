@@ -13,11 +13,10 @@ import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { HttpError } from '../../http/errors.ts';
-import { limitRequests } from '../../http/middleware.ts';
-import type { Routes } from '../../http/route.ts';
+import { limitPerUser, type Routes } from '../../http/route.ts';
 import { sendInBackground } from '../../mailer.ts';
 import { audit } from '../audit/index.ts';
-import { hashToken, invalidToken, newToken, type Session } from '../auth/index.ts';
+import { hashToken, invalidToken, newToken } from '../auth/index.ts';
 import { AccessDenied } from './authorize.ts';
 
 const INVITATION_MS = 7 * 24 * 3600_000;
@@ -98,7 +97,7 @@ export function memberRoutes(deps: Deps, routes: Routes) {
   routes.inProject(
     {
       method: 'post', path: '/projects/:p/invitations', action: 'member.manage', body: inviteSchema, status: 201,
-      limits: [limitRequests({ windowMs: 3600_000, limit: 30, key: (_req, res) => (res.locals['session'] as Session).userId })],
+      limits: [limitPerUser(3600_000, 30)],
     },
     async ({ tx, access, body, session, meta, afterCommit }) => {
       const { projectId } = access;

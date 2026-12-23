@@ -4,6 +4,7 @@ import type { Action } from '@zenv/shared';
 import type { Deps, RequestMeta } from '../deps.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
 import { audit } from '../modules/audit/index.ts';
+import { limitRequests } from './middleware.ts';
 import { IntegrityError } from '../modules/crypto/index.ts';
 import { HttpError } from './errors.ts';
 import { authenticate, requireRecentPassword, type Session } from '../modules/auth/session.ts';
@@ -32,6 +33,10 @@ type ProjectContext<Body, Params> = Base<Body, Params> & {
   /** Para efectos externos, como enviar un correo: solo si la transacción se confirma. */
   afterCommit: (effect: () => void) => void;
 };
+
+/** Límite por usuario, para rutas con sesión. */
+export const limitPerUser = (windowMs: number, limit: number) =>
+  limitRequests({ windowMs, limit, key: (_req, res) => (res.locals['session'] as Session).userId });
 
 const scopeParams = z.object({ p: z.uuid(), e: z.uuid().optional() });
 

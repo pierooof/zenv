@@ -54,7 +54,8 @@ export function projectRoutes({ db, config }: Deps, routes: Routes) {
           data: {
             ...body,
             members: { create: { userId, role: 'OWNER' } },
-            environments: { create: defaultEnvironments },
+            // Un milisegundo entre cada uno: se muestran por orden de creación.
+            environments: { create: defaultEnvironments.map((e, i) => ({ ...e, createdAt: new Date(Date.now() + i) })) },
           },
         });
         await createProjectKey(tx, config.keyring, project.id);

@@ -123,7 +123,7 @@ test('T-PER-02 y T-ACC-01: cada ruta declara su acceso y las de proyecto ocultan
 
   for (const { method, path, access } of s.routes) {
     if (access === 'public') continue;
-    const url = path.replace(':p', p).replace(':e', e).replaceAll(/:\w+/g, () => randomUUID());
+    const url = path.replace(':p', p).replace(':e', e).replace(':n', '1').replaceAll(/:\w+/g, () => randomUUID());
     expectError(await s.client()[method](url, {}), 401, 'UNAUTHENTICATED');
     if (!path.includes('/projects/:p')) continue;
     expect(access).not.toBe('session');
@@ -140,5 +140,9 @@ function validBody(path: string) {
   if (path.endsWith('/members/:userId')) return { role: 'VIEWER' };
   if (path.endsWith('/invitations')) return { email: 'x@zenv.test', role: 'VIEWER' };
   if (path.endsWith('/environments')) return { name: 'QA' };
+  if (path.endsWith('/variables')) return { name: 'A', value: '' };
+  if (path.endsWith('/variables/:v')) return { expectedVersion: 1 };
+  if (path.endsWith('/duplicate')) return { target: { newName: 'QA' } };
+  if (path.endsWith('/compare')) return { left: randomUUID(), right: randomUUID() };
   return {};
 }
