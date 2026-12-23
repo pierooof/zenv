@@ -23,6 +23,14 @@ fi
 # Órdenes de servidor, desde `railway ssh`: sh deploy/railway.sh keys verify
 if [ $# -gt 0 ]; then exec node apps/api/src/cli.ts "$@"; fi
 
+# La base de datos puede tardar o estar reiniciándose. Si no aparece, Railway vuelve a arrancar el servicio.
+export PGCONNECT_TIMEOUT=5
+tries=0
+until psql -d postgres -qtAc 'SELECT 1' >/dev/null 2>&1; do
+  tries=$((tries + 1))
+  if [ "$tries" -ge 20 ]; then echo "La base de datos no responde" >&2; exit 1; fi
+  sleep 2
+done
 if [ "$(psql -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'zenv'")" != 1 ]; then
   sh deploy/postgres-init/01-roles.sh
 fi
