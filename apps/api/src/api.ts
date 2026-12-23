@@ -1,6 +1,7 @@
 import type { Deps } from './deps.ts';
 import { createRoutes } from './http/route.ts';
 import { authRoutes, createPasswordLimits } from './modules/auth/index.ts';
+import { memberRoutes, projectRoutes } from './modules/projects/index.ts';
 import { userRoutes } from './modules/users/index.ts';
 
 export function createApi(deps: Deps) {
@@ -8,5 +9,7 @@ export function createApi(deps: Deps) {
   const passwordLimits = createPasswordLimits();
   authRoutes(deps, routes, passwordLimits);
   userRoutes(deps, routes, passwordLimits);
+  projectRoutes(deps, routes);
+  memberRoutes(deps, routes);
   return routes;
 }

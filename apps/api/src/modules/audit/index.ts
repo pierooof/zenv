@@ -1,8 +1,10 @@
+import { roles } from '@zenv/shared';
 import { z } from 'zod';
 import type { RequestMeta } from '../../deps.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 
 const none = z.strictObject({});
+const role = z.enum(roles);
 
 /** Datos que admite cada evento. Ninguno acepta valores de variables. */
 const metadataSchemas = {
@@ -18,6 +20,16 @@ const metadataSchemas = {
   'auth.session_revoked': none,
   'user.updated': none,
   'user.deleted': none,
+  'project.created': none,
+  'project.updated': z.strictObject({ changed: z.array(z.string()) }),
+  'project.deleted': none,
+  'project.transferred': none,
+  'member.invited': z.strictObject({ role }),
+  'member.invitation_revoked': none,
+  'member.joined': z.strictObject({ role }),
+  'member.role_changed': z.strictObject({ from: role, to: role }),
+  'member.removed': z.strictObject({ role }),
+  'access.denied': z.strictObject({ permission: z.string() }),
 };
 
 export type AuditAction = keyof typeof metadataSchemas;

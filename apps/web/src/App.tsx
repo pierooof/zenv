@@ -4,6 +4,11 @@ import { Button, ErrorMessage, Loading } from './components/ui.tsx';
 import { AccountPage } from './features/account/AccountPage.tsx';
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './features/auth/AuthPages.tsx';
 import { ReauthProvider } from './features/auth/reauth.tsx';
+import { DashboardPage } from './features/projects/DashboardPage.tsx';
+import { InvitationPage } from './features/projects/InvitationPage.tsx';
+import { MembersPage } from './features/projects/MembersPage.tsx';
+import { ProjectLayout } from './features/projects/ProjectLayout.tsx';
+import { SettingsPage } from './features/projects/SettingsPage.tsx';
 import { api } from './lib/api.ts';
 import { forgetSession, useConfig, useMe } from './lib/session.ts';
 
@@ -46,9 +51,15 @@ export function App() {
         <Route path="/recuperar" element={<ForgotPasswordPage />} />
       </Route>
       <Route path="/verificar" element={<VerifyEmailPage />} />
+      <Route path="/invitacion" element={<InvitationPage />} />
       <Route path="/restablecer" element={<ResetPasswordPage />} />
       <Route element={<Shell />}>
-        <Route index element={<h1 className="text-lg font-semibold">Proyectos</h1>} />
+        <Route index element={<DashboardPage />} />
+        <Route path="/proyectos/:projectId" element={<ProjectLayout />}>
+          <Route index element={<Navigate to="miembros" replace />} />
+          <Route path="miembros" element={<MembersPage />} />
+          <Route path="ajustes" element={<SettingsPage />} />
+        </Route>
         <Route path="/cuenta" element={<AccountPage />} />
         <Route path="*" element={<h1 className="text-lg font-semibold">Esta página no existe</h1>} />
       </Route>

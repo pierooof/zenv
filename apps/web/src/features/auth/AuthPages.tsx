@@ -6,7 +6,7 @@ import { Button, ErrorMessage, Field } from '../../components/ui.tsx';
 import { api, ApiError } from '../../lib/api.ts';
 import { refreshSession, useConfig } from '../../lib/session.ts';
 
-const linkClass = 'text-accent underline underline-offset-2';
+export const linkClass = 'text-accent underline underline-offset-2';
 const passwordHint = `Mínimo ${PASSWORD_MIN} caracteres. Una frase larga funciona bien.`;
 
 const fields = (event: FormEvent<HTMLFormElement>) => {
@@ -14,7 +14,7 @@ const fields = (event: FormEvent<HTMLFormElement>) => {
   return Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
 };
 
-function AuthLayout({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
+export function AuthLayout({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   const { data: config } = useConfig();
   return (
     <main className="mx-auto w-full max-w-sm px-5 py-16">
@@ -34,7 +34,7 @@ function AuthLayout({ title, children, footer }: { title: string; children: Reac
 const Sent = ({ children }: { children: ReactNode }) => <output className="block rounded-md border border-line bg-surface p-3">{children}</output>;
 
 /** Lee el token del enlace del correo y lo quita de la barra de direcciones y del historial. */
-function useLinkToken() {
+export function useLinkToken() {
   const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '');
   useEffect(() => window.history.replaceState(window.history.state, '', window.location.pathname), []);
   return token;

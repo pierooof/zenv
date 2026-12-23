@@ -46,6 +46,6 @@ test('gestionar la cuenta', async ({ page }) => {
   await expect(page.getByText('Contraseña cambiada')).toBeVisible();
 
   await page.getByRole('button', { name: 'Eliminar mi cuenta' }).click();
-  await page.getByRole('button', { name: 'Eliminar cuenta', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar mi cuenta' }).click();
   await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
 });

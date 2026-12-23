@@ -1,7 +1,11 @@
 import { type Request, type RequestHandler, type Response, Router } from 'express';
-import type { z } from 'zod';
+import { z } from 'zod';
+import type { Action } from '@zenv/shared';
 import type { Deps, RequestMeta } from '../deps.ts';
+import type { Prisma } from '../generated/prisma/client.ts';
+import { audit } from '../modules/audit/index.ts';
 import { authenticate, requireRecentPassword, type Session } from '../modules/auth/session.ts';
+import { type Access, AccessDenied, authorize } from '../modules/projects/authorize.ts';
 
 type Method = 'get' | 'post' | 'patch' | 'delete';
 
@@ -17,6 +21,17 @@ type Spec<Body, Params> = {
 };
 
 type Base<Body, Params> = { req: Request; res: Response; body: Body; params: Params; meta: RequestMeta };
+
+type ProjectContext<Body, Params> = Base<Body, Params> & {
+  session: Session;
+  /** Transacción única para la autorización, el cambio y su auditoría. */
+  tx: Prisma.TransactionClient;
+  access: Access;
+  /** Para efectos externos, como enviar un correo: solo si la transacción se confirma. */
+  afterCommit: (effect: () => void) => void;
+};
+
+const scopeParams = z.object({ p: z.uuid(), e: z.uuid().optional() });
 
 export type RouteInfo = { method: Method; path: string; access: string };
 
@@ -70,6 +85,48 @@ export function createRoutes(deps: Deps) {
         const session: Session = ctx.res.locals['session'];
         if (spec.reauth) requireRecentPassword(session);
         return handler({ ...ctx, session });
+      }),
+    /** Dentro de un proyecto. La ruta empieza por /projects/:p y puede incluir /environments/:e. */
+    inProject: <Body, Params>(
+      spec: Spec<Body, Params> & {
+        action: Action;
+        /** Contraseña reciente: siempre, o solo si el entorno está protegido. */
+        reauth?: 'always' | 'protected';
+      },
+      handler: (ctx: ProjectContext<Body, Params>) => Promise<unknown>,
+    ) =>
+      register(spec, spec.action, [loadSession], async (ctx) => {
+        const session: Session = ctx.res.locals['session'];
+        const { p, e } = scopeParams.parse(ctx.req.params);
+        const effects: (() => void)[] = [];
+        try {
+          const result = await deps.db.$transaction(
+            async (tx) => {
+              const access = await authorize(tx, session.userId, p, spec.action, e);
+              if (spec.reauth === 'always' || (spec.reauth === 'protected' && access.environment?.isProtected)) {
+                requireRecentPassword(session);
+              }
+              return handler({ ...ctx, session, tx, access, afterCommit: (effect) => void effects.push(effect) });
+            },
+            { timeout: 15_000 },
+          );
+          for (const effect of effects) effect();
+          return result;
+        } catch (error) {
+          // Fuera de la transacción: la original ya se ha revertido.
+          if (error instanceof AccessDenied) {
+            await audit(deps.db, {
+              action: 'access.denied',
+              outcome: 'DENIED',
+              meta: ctx.meta,
+              actorId: session.userId,
+              projectId: p,
+              ...(e && { environmentId: e }),
+              metadata: { permission: error.action },
+            });
+          }
+          throw error;
+        }
       }),
   };
 }

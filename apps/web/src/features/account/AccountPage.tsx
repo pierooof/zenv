@@ -1,18 +1,11 @@
 import { type Me, PASSWORD_MIN, type SessionInfo } from '@zenv/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { type ReactNode, useRef, useState } from 'react';
-import { Button, Dialog, ErrorMessage, Field, Loading, PageTitle } from '../../components/ui.tsx';
+import { useRef } from 'react';
+import { ConfirmButton } from '../../components/confirm.tsx';
+import { Button, ErrorMessage, Field, Loading, PageTitle, Section } from '../../components/ui.tsx';
 import { api } from '../../lib/api.ts';
 import { formatAgo } from '../../lib/format.ts';
 import { forgetSession, queryClient, useMe } from '../../lib/session.ts';
-import { useReauth } from '../auth/reauth.tsx';
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="grid gap-4 border-t border-line py-6">
-    <h2 className="text-base font-semibold">{title}</h2>
-    {children}
-  </section>
-);
 
 function Profile({ me }: { me: Me }) {
   const save = useMutation({
@@ -93,27 +86,14 @@ function Sessions() {
 }
 
 function DeleteAccount() {
-  const [open, setOpen] = useState(false);
-  const withReauth = useReauth();
-  const remove = useMutation({ mutationFn: () => withReauth(() => api('DELETE', '/me')), onSuccess: forgetSession });
-  const close = () => {
-    setOpen(false);
-    remove.reset();
-  };
   return (
     <>
       <p className="max-w-prose text-muted">Borra tu nombre y tu correo y te saca de todos los proyectos. No se puede deshacer.</p>
-      <div><Button variant="danger" onClick={() => setOpen(true)}>Eliminar mi cuenta</Button></div>
-      {open && (
-        <Dialog title="¿Eliminar tu cuenta?" onClose={close}>
-          <p className="mb-4">Perderás el acceso de inmediato y no podrás recuperarla.</p>
-          <ErrorMessage error={remove.error} />
-          <div className="mt-4 flex justify-end gap-2">
-            <Button onClick={close}>Cancelar</Button>
-            <Button variant="danger" busy={remove.isPending} onClick={() => remove.mutate()}>Eliminar cuenta</Button>
-          </div>
-        </Dialog>
-      )}
+      <div>
+        <ConfirmButton label="Eliminar mi cuenta" title="¿Eliminar tu cuenta?" action={() => api('DELETE', '/me')} onDone={forgetSession}>
+          Perderás el acceso de inmediato y no podrás recuperarla.
+        </ConfirmButton>
+      </div>
     </>
   );
 }
