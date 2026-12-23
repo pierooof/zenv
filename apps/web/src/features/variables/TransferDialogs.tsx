@@ -69,7 +69,7 @@ export function ImportDialog({ environment, onSaved, onClose }: Props & { onSave
           )}
           {entries.length === 0 ? <p className="text-muted">No hay variables en el archivo.</p> : (
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- permite desplazar la lista con el teclado
-            <section className="max-h-72 overflow-auto rounded-md border border-line" tabIndex={0} aria-label="Variables del archivo">
+            <section className="max-h-72 sheet overflow-auto" tabIndex={0} aria-label="Variables del archivo">
               <table className="w-full">
                 <thead className="border-b border-line text-muted"><tr><th className={cell}>Línea</th><th className={cell}>Nombre</th><th className={cell}>Estado</th></tr></thead>
                 <tbody className="divide-y divide-line">
@@ -86,8 +86,8 @@ export function ImportDialog({ environment, onSaved, onClose }: Props & { onSave
           {entries.some((e) => e.status === 'CHANGED') && (
             <fieldset className="grid gap-2">
               <legend className="mb-1.5 font-medium">Variables que cambian</legend>
-              <label className="flex gap-2"><input type="radio" name="strategy" value="skip" defaultChecked className="accent-accent" />Conservar el valor actual</label>
-              <label className="flex gap-2"><input type="radio" name="strategy" value="overwrite" className="accent-accent" />Sobrescribir con el del archivo</label>
+              <label className="flex gap-2"><input type="radio" name="strategy" value="skip" defaultChecked />Conservar el valor actual</label>
+              <label className="flex gap-2"><input type="radio" name="strategy" value="overwrite" />Sobrescribir con el del archivo</label>
             </fieldset>
           )}
           <ErrorMessage error={apply.error} />

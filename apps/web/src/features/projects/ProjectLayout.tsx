@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router';
-import { ErrorMessage, inputClass, Loading } from '../../components/ui.tsx';
+import { ErrorMessage, pickerClass, Loading } from '../../components/ui.tsx';
 import { useProject, useProjects } from './useProject.ts';
 
 const tabs = [
@@ -18,22 +18,22 @@ export function ProjectLayout() {
   if (error) return <ErrorMessage error={error} />;
   if (!project) return <Loading />;
   return (
-    <div className="mx-auto max-w-6xl">
-      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line">
+    <div className="mx-auto max-w-7xl">
+      <div className="mb-10 flex flex-wrap items-center gap-x-8 gap-y-4">
         <select
           aria-label="Proyecto"
           value={projectId}
           onChange={(event) => navigate(`/proyectos/${event.target.value}`)}
-          className={`${inputClass} mb-3 max-w-56 font-medium`}
+          className={`${pickerClass} max-w-64 font-semibold`}
         >
           {(projects.data ?? [project]).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        <nav aria-label="Proyecto" className="flex max-w-full gap-1 self-end overflow-x-auto">
+        <nav aria-label="Proyecto" className="flex flex-wrap gap-x-6 gap-y-1 pt-2">
           {[...tabs, ...(can('audit.read') ? [auditTab] : [])].map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) => `-mb-px border-b-2 px-3 py-2 ${isActive ? 'border-accent font-medium' : 'border-transparent text-muted hover:text-ink'}`}
+              className={({ isActive }) => `equals-under shrink-0 ${isActive ? 'font-semibold' : 'text-muted hover:text-ink'}`}
             >
               {label}
             </NavLink>

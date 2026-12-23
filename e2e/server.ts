@@ -5,6 +5,7 @@ import { request } from 'node:http';
 import { createServer } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pipeline } from 'node:stream';
 
 const dir = mkdtempSync(join(tmpdir(), 'zenv-e2e-'));
 const [key, cert] = [join(dir, 'key.pem'), join(dir, 'cert.pem')];
@@ -15,16 +16,19 @@ execFileSync('openssl', [
 const tls = { key: readFileSync(key), cert: readFileSync(cert) };
 rmSync(dir, { recursive: true });
 
+/** Un navegador que cierra la pestaña corta la conexión: no debe tumbar el servidor. */
+const ignore = () => {};
+
 createServer(tls, (req, res) => {
   const upstream = request(
     { port: process.env['PORT'], host: '127.0.0.1', method: req.method, path: req.url, headers: req.headers },
     (response) => {
       res.writeHead(response.statusCode ?? 502, response.headers);
-      response.pipe(res);
+      pipeline(response, res, ignore);
     },
   );
   upstream.on('error', () => res.destroy());
-  req.pipe(upstream);
+  pipeline(req, upstream, ignore);
 }).listen(new URL(process.env['APP_ORIGIN'] ?? '').port);
 
 await import('../apps/api/src/server.ts');

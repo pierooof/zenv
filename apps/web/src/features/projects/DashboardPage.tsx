@@ -45,21 +45,21 @@ export function DashboardPage() {
   const [creating, setCreating] = useState(false);
   if (projects.isPending) return <Loading />;
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-7xl">
       <PageTitle actions={<Button variant="primary" onClick={() => setCreating(true)}>Nuevo proyecto</Button>}>Proyectos</PageTitle>
       <ErrorMessage error={projects.error} />
       {projects.data?.length === 0 && (
-        <p className="rounded-md border border-line bg-surface p-6 text-muted">
+        <p className="sheet py-8 text-muted">
           Aún no tienes proyectos. Crea uno para guardar sus variables, o acepta una invitación desde tu correo.
         </p>
       )}
       {!!projects.data?.length && (
-        <ul className="divide-y divide-line rounded-md border border-line bg-surface">
+        <ul className="sheet divide-y divide-line">
           {projects.data.map((p) => (
             <li key={p.id}>
-              <Link to={`/proyectos/${p.id}`} className="grid gap-x-6 gap-y-1 px-4 py-3 hover:bg-hover sm:grid-cols-[1fr_auto_auto] sm:items-center">
+              <Link to={`/proyectos/${p.id}`} className="group grid gap-x-8 gap-y-2 py-5 sm:grid-cols-[1fr_auto_10rem] sm:items-center">
                 <span className="min-w-0">
-                  <span className="block truncate font-medium">{p.name}</span>
+                  <span className="display block truncate py-1 text-2xl sm:text-3xl"><span className="equals-under group-hover:bg-size-[100%_2px]">{p.name}</span></span>
                   {p.description && <span className="block truncate text-muted">{p.description}</span>}
                 </span>
                 <span className="text-muted">{p.environmentCount} entornos · {roleLabels[p.role]}</span>

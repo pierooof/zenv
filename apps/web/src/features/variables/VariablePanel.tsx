@@ -29,11 +29,11 @@ export function VariablePanel({ variable, path, queryKey, canReveal, canWrite, o
   return (
     <aside
       aria-label={`Detalle de ${variable.name}`}
-      className="grid content-start gap-5 rounded-md border border-line bg-surface p-4"
+      className="grid content-start gap-5 between-bars bg-surface p-5"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 ref={heading} tabIndex={-1} className="font-mono font-semibold break-all outline-none">{variable.name}</h2>
+          <h2 ref={heading} tabIndex={-1} className="font-mono text-base font-bold break-all outline-none">{variable.name}</h2>
           <p className="text-muted">{variable.isSensitive ? 'Sensible' : 'No sensible'}</p>
         </div>
         <Button variant="ghost" onClick={onClose}>Cerrar</Button>
@@ -46,13 +46,13 @@ export function VariablePanel({ variable, path, queryKey, canReveal, canWrite, o
       ) : (
         <>
           <section className="grid gap-1.5">
-            <h3 className="font-medium">Valor</h3>
+            <h3 className="font-semibold">Valor</h3>
             {variable.value === null ? (
               // La clave descarta el valor mostrado cuando deja de ser el actual.
               <SecretValue key={variable.version} path={`${path}/reveal`} name={variable.name} canReveal={canReveal} full />
             ) : (
               <span className="grid justify-items-start gap-2">
-                <code className="max-h-60 w-full overflow-auto rounded-md border border-line p-2 break-all whitespace-pre-wrap">{variable.value || <span className="text-muted">(vacío)</span>}</code>
+                <code className="max-h-60 w-full overflow-auto break-all whitespace-pre-wrap">{variable.value || <span className="text-muted">(vacío)</span>}</code>
                 <CopyButton value={variable.value} />
               </span>
             )}
@@ -75,12 +75,12 @@ export function VariablePanel({ variable, path, queryKey, canReveal, canWrite, o
         </>
       )}
       <section className="grid gap-1.5">
-        <h3 className="font-medium">Versiones</h3>
+        <h3 className="font-semibold">Versiones</h3>
         {versions.isPending && <Loading />}
         <ErrorMessage error={versions.error} />
         <ul className="divide-y divide-line">
           {versions.data?.map((v) => (
-            <li key={v.version} className="flex flex-wrap items-center justify-between gap-x-3 py-1.5">
+            <li key={v.version} className="grid gap-1 py-3">
               <span>v{v.version} <span className="text-muted">· {v.author} · {formatAgo(v.createdAt)}</span></span>
               <SecretValue path={`${path}/versions/${v.version}/reveal`} name={`versión ${v.version}`} canReveal={canReveal} />
             </li>

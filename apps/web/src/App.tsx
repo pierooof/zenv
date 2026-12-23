@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router';
-import { Button, ErrorMessage, Loading } from './components/ui.tsx';
+import { Sign } from './components/Sign.tsx';
+import { Button, ErrorMessage, Loading, PageTitle } from './components/ui.tsx';
 import { AccountPage } from './features/account/AccountPage.tsx';
-import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './features/auth/AuthPages.tsx';
+import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage, linkClass } from './features/auth/AuthPages.tsx';
 import { ReauthProvider } from './features/auth/reauth.tsx';
 import { AuditPage, HistoryPage } from './features/history/HistoryPage.tsx';
 import { DashboardPage } from './features/projects/DashboardPage.tsx';
@@ -14,6 +15,14 @@ import { ComparePage } from './features/variables/ComparePage.tsx';
 import { EnvironmentPage, FirstEnvironment } from './features/variables/EnvironmentPage.tsx';
 import { api } from './lib/api.ts';
 import { forgetSession, useConfig, useMe } from './lib/session.ts';
+
+const NotFound = () => (
+  <div className="mx-auto max-w-7xl pt-8">
+    <Sign kind="different" className="mb-8 size-40 sm:size-64" />
+    <PageTitle>Esta página no existe</PageTitle>
+    <Link to="/" className={linkClass}>Volver a tus proyectos</Link>
+  </div>
+);
 
 function SignedOutOnly() {
   const { data: me, isPending } = useMe();
@@ -33,14 +42,17 @@ function Shell() {
       {config?.demoMode && (
         <p className="border-b border-line px-4 py-1.5 text-center text-warn">Demostración pública: no guardes secretos reales.</p>
       )}
-      <header className="flex h-12 items-center gap-3 border-b border-line bg-surface px-4">
-        <Link to="/" className="font-semibold">Zenv</Link>
-        <nav aria-label="Cuenta" className="ml-auto flex items-center gap-1">
-          <Link to="/cuenta" className="rounded-md px-2 py-1 text-muted hover:bg-hover hover:text-ink">{me.name}</Link>
+      <a href="#contenido" className="sr-only z-10 bg-open p-3 font-semibold text-open-ink focus:not-sr-only focus:absolute">Saltar al contenido</a>
+      <header className="px-4 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3">
+        <Link to="/" className="display flex items-center gap-2.5 text-xl"><Sign kind="zenv" className="size-6" />Zenv</Link>
+        <nav aria-label="Cuenta" className="ml-auto flex items-center gap-5">
+          <Link to="/cuenta" className="equals-under pt-1 font-semibold">{me.name}</Link>
           <Button variant="ghost" busy={logout.isPending} onClick={() => logout.mutate()}>Salir</Button>
         </nav>
+        </div>
       </header>
-      <main className="px-4 py-6 sm:px-6"><Outlet /></main>
+      <main id="contenido" tabIndex={-1} className="px-4 pt-4 pb-20 outline-none sm:px-8"><Outlet /></main>
     </ReauthProvider>
   );
 }
@@ -69,7 +81,7 @@ export function App() {
           <Route path="ajustes" element={<SettingsPage />} />
         </Route>
         <Route path="/cuenta" element={<AccountPage />} />
-        <Route path="*" element={<h1 className="text-lg font-semibold">Esta página no existe</h1>} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

@@ -56,9 +56,9 @@ export function Environments() {
   return (
     <Section title="Entornos">
       <ErrorMessage error={environments.error} />
-      <ul aria-label="Entornos" className="divide-y divide-line rounded-md border border-line bg-surface">
+      <ul aria-label="Entornos" className="sheet divide-y divide-line">
         {environments.data?.map((environment) => (
-          <li key={environment.id} className="flex flex-wrap items-center gap-3 px-3 py-2">
+          <li key={environment.id} className="flex flex-wrap items-center gap-2 py-2.5">
             <span className="font-medium">{environment.name}</span>
             {environment.isProtected && <ProtectedBadge />}
             <span className="mr-auto text-muted">{environment.variableCount} variables</span>

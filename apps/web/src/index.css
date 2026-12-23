@@ -1,32 +1,49 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: Archivo;
+  src: url('./fonts/archivo-400_800-normal.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  /* Sin cambio a mitad de carga: movería los botones bajo el puntero. */
+  font-display: optional;
+}
+
+@font-face {
+  font-family: 'Martian Mono';
+  src: url('./fonts/martian-mono-400_700-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  /* Sin cambio a mitad de carga: movería los botones bajo el puntero. */
+  font-display: optional;
+}
+
 :root {
-  --canvas: #fafaf9;
-  --surface: #ffffff;
-  --hover: #f1f2f0;
-  --line: #dfe1de;
-  --control: #868d89;
-  --ink: #1b1d1c;
-  --muted: #5b625f;
-  --accent: #0b7a60;
-  --accent-ink: #ffffff;
-  --danger: #b3261e;
-  --warn: #8a5300;
+  --canvas: #f0f1ec;
+  --surface: #fafbf7;
+  --hover: #e3e5dd;
+  --line: #cfd2c7;
+  --control: #74786d;
+  --ink: #15170f;
+  --muted: #55594d;
+  --open: #ffd60a;
+  --open-ink: #15170f;
+  --danger: #b0221a;
+  --warn: #7d4a00;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #111312;
-    --surface: #181b1a;
-    --hover: #222625;
-    --line: #2c3130;
-    --control: #6f7774;
-    --ink: #e8ebe9;
-    --muted: #a0a8a5;
-    --accent: #3cc9a3;
-    --accent-ink: #06231b;
-    --danger: #ff8a80;
-    --warn: #f0b455;
+    --canvas: #13140f;
+    --surface: #1b1d16;
+    --hover: #282b21;
+    --line: #34382c;
+    --control: #7f8475;
+    --ink: #eef0e6;
+    --muted: #a5a999;
+    --danger: #ff8d82;
+    --warn: #f2b65a;
   }
 }
 
@@ -38,19 +55,33 @@
   --color-control: var(--control);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
+  --color-open: var(--open);
+  --color-open-ink: var(--open-ink);
   --color-danger: var(--danger);
   --color-warn: var(--warn);
+  --font-sans: Archivo, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, monospace;
+  --radius-control: 2px;
 }
 
 @layer base {
   body {
-    @apply bg-canvas text-sm text-ink antialiased;
+    @apply bg-canvas text-[0.9375rem] leading-normal text-ink antialiased;
+  }
+
+  code,
+  .font-mono {
+    font-size: 0.8125rem;
+    font-stretch: 80%;
+  }
+
+  ::selection {
+    background: var(--open);
+    color: var(--open-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
 
@@ -59,11 +90,205 @@
     cursor: pointer;
   }
 
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--ink);
+  }
+
+  th {
+    font-weight: 500;
+  }
+
   dialog {
     margin: auto;
   }
 
   dialog::backdrop {
-    background: rgb(0 0 0 / 45%);
+    background: rgb(21 23 15 / 60%);
+  }
+}
+
+/* Título: la voz ancha de la misma familia. */
+@utility display {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* Lista o tabla: una regla de tinta arriba, sin caja. */
+@utility sheet {
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Contenido entre las dos barras del signo igual. */
+@utility between-bars {
+  border-block: 8px solid var(--ink);
+  animation: part 260ms var(--ease);
+}
+
+/* Desplegable propio: el nativo no comparte el dibujo con el resto. */
+@utility picker {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentcolor 50%), linear-gradient(-45deg, transparent 50%, currentcolor 50%);
+  background-position: right calc(0.75em + 0.3em) center, right 0.75em center;
+  background-size: 0.31em 0.31em;
+  background-repeat: no-repeat;
+}
+
+/* Dos bandas se cierran sobre el botón al señalarlo. --fill es su color. */
+@utility closes {
+  background-image: linear-gradient(var(--fill), var(--fill)), linear-gradient(var(--fill), var(--fill));
+  background-position: top, bottom;
+  background-size: 100% 0;
+  background-repeat: no-repeat;
+  transition: background-size 200ms var(--ease), color 120ms 40ms;
+
+  &:active:not(:disabled) {
+    translate: 0 1px;
+  }
+
+  &:focus-visible:not(:disabled) {
+    background-size: 100% 51%;
+    color: var(--fill-ink);
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-size: 100% 51%;
+      color: var(--fill-ink);
+    }
+  }
+}
+
+/* Un signo igual se dibuja bajo el texto; la página actual lo conserva. */
+@utility equals-under {
+  padding-bottom: 0.5rem;
+  background-image: linear-gradient(currentcolor, currentcolor), linear-gradient(currentcolor, currentcolor);
+  background-position: 0 calc(100% - 5px), 0 100%;
+  background-size: 0 2px;
+  background-repeat: no-repeat;
+  transition: background-size 200ms var(--ease);
+
+  &[aria-current],
+  &:focus-visible {
+    background-size: 100% 2px;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-size: 100% 2px;
+    }
+  }
+}
+
+/* Secreto: cerrado, un signo igual tan largo como su hueco; abierto, las barras se recogen delante del valor. */
+.secret {
+  position: relative;
+  display: block;
+  min-width: 8.5rem;
+  min-height: 1.75rem;
+  padding-left: 1.75rem;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.5rem;
+    width: 8.5rem;
+    height: 4px;
+    background: var(--ink);
+    transform-origin: left;
+    transition: transform 260ms var(--ease);
+  }
+
+  &::after {
+    top: 1rem;
+  }
+
+  &[data-open]::before,
+  &[data-open]::after {
+    transform: scaleX(0.118);
+  }
+}
+
+/* Valor a la vista: amarillo, con el tiempo restante en la línea inferior. */
+.exposed {
+  position: relative;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  background: var(--open);
+  color: var(--open-ink);
+  animation: uncover 260ms var(--ease);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--open-ink);
+    transform-origin: left;
+    animation: run-out 30s linear forwards;
+  }
+}
+
+/* Marca de la entrada: el signo igual recibe su diagonal y se convierte en Z. */
+.mark-diagonal {
+  animation: draw 700ms 250ms var(--ease) backwards;
+}
+
+@keyframes part {
+  from {
+    clip-path: inset(50% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes uncover {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* La cuenta atrás informa, pero sin movimiento queda como una línea fija. */
+  .exposed::after {
+    animation: none;
   }
 }

@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ConfirmButton } from '../../components/confirm.tsx';
-import { Button, ErrorMessage, Field, inputClass, PageTitle, Section } from '../../components/ui.tsx';
+import { Button, ErrorMessage, Field, pickerClass, PageTitle, Section } from '../../components/ui.tsx';
 import { api } from '../../lib/api.ts';
 import { queryClient } from '../../lib/session.ts';
 import { Environments } from './Environments.tsx';
@@ -74,7 +74,7 @@ function Transfer() {
       </p>
       {!!candidates.length && (
         <div className="flex flex-wrap gap-3">
-          <select aria-label="Nuevo Owner" className={`${inputClass} w-auto`} value={userId} onChange={(event) => setUserId(event.target.value)}>
+          <select aria-label="Nuevo Owner" className={pickerClass} value={userId} onChange={(event) => setUserId(event.target.value)}>
             <option value="">Elige a un miembro</option>
             {candidates.map((m) => <option key={m.userId} value={m.userId}>{m.name} ({m.email})</option>)}
           </select>

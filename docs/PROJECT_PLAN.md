@@ -234,9 +234,10 @@ Los contadores están en memoria: bastan para una instancia y se reinician con e
 Interfaz en español, código en inglés. Referencias: densidad de Linear, sobriedad de Vercel, uso con teclado de Raycast y navegación por proyecto y entorno de Railway.
 
 **Principios visuales**
-- Fondo neutro y un solo color de acento. El color de estado se reserva para diferencias, errores y entornos protegidos, siempre acompañado de texto o icono.
+- La dirección visual completa está en [DESIGN.md](DESIGN.md): el signo `=` como sistema y el amarillo solo para lo que está a la vista.
+- El color de estado se reserva para errores y avisos, siempre acompañado de texto o icono.
 - Tipografía sans para la interfaz y monoespaciada para nombres y valores.
-- Filas de 36 px, bordes finos, sin sombras decorativas. Temas claro y oscuro según el sistema.
+- Sin tarjetas ni sombras decorativas. Temas claro y oscuro según el sistema.
 - Atajos: `/` para buscar, flechas para moverse por la tabla, `Enter` para abrir el detalle y `Esc` para cerrar.
 
 **Vista principal: selectores, tabla y detalle**

@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { AuditPage as AuditData, HistoryPage as HistoryData } from '@zenv/shared';
 import { useState } from 'react';
-import { Button, ErrorMessage, inputClass, Loading, PageTitle } from '../../components/ui.tsx';
+import { Button, ErrorMessage, pickerClass, Loading, PageTitle } from '../../components/ui.tsx';
 import { api } from '../../lib/api.ts';
 import { formatDate } from '../../lib/format.ts';
 import { useEnvironments, useProject } from '../projects/useProject.ts';
@@ -30,7 +30,7 @@ function Events({ kind, title, empty }: { kind: 'history' | 'audit'; title: stri
     <>
       <PageTitle
         actions={
-          <select aria-label="Filtrar por entorno" className={`${inputClass} w-auto`} value={environmentId} onChange={(event) => setEnvironmentId(event.target.value)}>
+          <select aria-label="Filtrar por entorno" className={pickerClass} value={environmentId} onChange={(event) => setEnvironmentId(event.target.value)}>
             <option value="">Todos los entornos</option>
             {environments.data?.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
           </select>
@@ -40,13 +40,13 @@ function Events({ kind, title, empty }: { kind: 'history' | 'audit'; title: stri
       </PageTitle>
       <ErrorMessage error={events.error} />
       {events.isPending && <Loading />}
-      {items?.length === 0 && <p className="rounded-md border border-line bg-surface p-6 text-muted">{empty}</p>}
+      {items?.length === 0 && <p className="sheet py-8 text-muted">{empty}</p>}
       {!!items?.length && (
-        <ul aria-label={title} className="divide-y divide-line rounded-md border border-line bg-surface">
+        <ul aria-label={title} className="sheet divide-y divide-line">
           {items.map((e) => {
             const outcome = e.outcome && outcomes[e.outcome];
             return (
-              <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-3 py-2">
+              <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5">
                 <span className="min-w-0 break-words">
                   {e.actor && <span className="font-medium">{e.actor} </span>}
                   {describe(e.action, e.metadata)}

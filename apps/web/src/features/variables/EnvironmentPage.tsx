@@ -50,7 +50,7 @@ function useShortcuts(search: RefObject<HTMLInputElement | null>, close: () => v
   }, []);
 }
 
-const cell = 'px-3 py-1.5 text-left';
+const cell = 'py-2 pr-4 text-left align-top';
 
 function EnvironmentView({ environmentId }: { environmentId: string }) {
   const navigate = useNavigate();
@@ -83,6 +83,7 @@ function EnvironmentView({ environmentId }: { environmentId: string }) {
   return (
     <>
       <PageTitle
+        title={environment.name}
         actions={
           <>
             {canWrite && <Button onClick={() => setDialog('import')}>Importar</Button>}
@@ -92,10 +93,10 @@ function EnvironmentView({ environmentId }: { environmentId: string }) {
           </>
         }
       >
-        <span className="flex items-center gap-3">
+        <span className="flex flex-wrap items-center gap-4">
           <span className="sr-only">Variables de</span>
           <select
-            aria-label="Entorno" value={environmentId} className={`${inputClass} w-auto font-semibold`}
+            aria-label="Entorno" value={environmentId} className="display picker field-sizing-content max-w-full truncate py-1 pr-[1.6em] underline-offset-8 hover:underline"
             onChange={(event) => navigate(`/proyectos/${projectId}/entornos/${event.target.value}`)}
           >
             {environments.data?.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
@@ -104,29 +105,29 @@ function EnvironmentView({ environmentId }: { environmentId: string }) {
         </span>
       </PageTitle>
       <ErrorMessage error={variables.error} />
-      <div className={selected ? 'grid gap-4 lg:grid-cols-[1fr_22rem]' : ''}>
+      <div className={selected ? 'grid gap-8 items-start lg:grid-cols-[1fr_24rem]' : ''}>
         <div className="min-w-0">
           <input
             ref={searchBox} type="search" aria-label="Buscar por nombre o descripción" placeholder="Buscar por nombre o descripción ( / )"
-            className={`${inputClass} mb-3 max-w-sm`} value={search} onChange={(event) => setSearch(event.target.value)}
+            className={`${inputClass} mb-5 max-w-md`} value={search} onChange={(event) => setSearch(event.target.value)}
           />
           {visible.length === 0 ? (
-            <p className="rounded-md border border-line bg-surface p-6 text-muted">
+            <p className="sheet py-8 text-muted">
               {text ? 'Ninguna variable coincide con la búsqueda.' : 'Este entorno aún no tiene variables.'}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-line bg-surface">
-              <table className="w-full min-w-2xl table-fixed">
+            <div className="sheet overflow-x-auto">
+              <table className="w-full table-fixed">
                 <thead className="border-b border-line text-muted">
                   <tr>
-                    <th className={`${cell} w-64`}>Nombre</th><th className={`${cell} w-72`}>Valor</th><th className={`${cell} w-48`}>Modificada</th>
+                    <th className={`${cell} w-[44%] sm:w-[34%]`}>Nombre</th><th className={`${cell} w-[38%]`}>Valor</th><th className={`${cell} hidden sm:table-cell`}>Modificada</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {visible.map((v) => (
-                    <tr key={v.id} className={v.id === selectedId ? 'bg-hover' : 'hover:bg-hover'}>
+                    <tr key={v.id} className={v.id === selectedId ? 'bg-hover shadow-[-8px_0_0_var(--hover),inset_8px_0_0_var(--open)] [&>td:first-child]:pl-4' : ''}>
                       <td className={cell}>
-                        <button type="button" data-row={v.id} aria-expanded={v.id === selectedId} onClick={() => setSelectedId(v.id)} className="block w-full truncate text-left font-mono font-medium hover:underline">
+                        <button type="button" data-row={v.id} aria-expanded={v.id === selectedId} onClick={() => setSelectedId(v.id)} className="equals-under max-w-full pt-1 text-left break-all font-mono font-semibold">
                           {v.name}
                         </button>
                         {v.description && <span className="block truncate text-muted">{v.description}</span>}
@@ -134,9 +135,9 @@ function EnvironmentView({ environmentId }: { environmentId: string }) {
                       <td className={cell}>
                         {v.value === null
                           ? <SecretValue key={v.version} path={`${path}/variables/${v.id}/reveal`} name={v.name} canReveal={canReveal} />
-                          : <code className="block truncate">{v.value || <span className="text-muted">(vacío)</span>}</code>}
+                          : <span className="secret" data-open><code className="block truncate pt-1">{v.value || <span className="text-muted">(vacío)</span>}</code></span>}
                       </td>
-                      <td className={`${cell} text-muted`}>{formatAgo(v.updatedAt)} · {v.updatedBy}</td>
+                      <td className={`${cell} hidden pt-3 text-muted sm:table-cell`}>{formatAgo(v.updatedAt)} · {v.updatedBy}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import type { CopySummary, Environment } from '@zenv/shared';
 import { useState } from 'react';
-import { Button, Checkbox, Dialog, ErrorMessage, Field, inputClass } from '../../components/ui.tsx';
+import { Button, Checkbox, Dialog, ErrorMessage, Field, pickerClass } from '../../components/ui.tsx';
 import { api } from '../../lib/api.ts';
 import { queryClient } from '../../lib/session.ts';
 import { useReauth } from '../auth/reauth.tsx';
@@ -44,7 +44,7 @@ export function DuplicateDialog({ source, environments, onClose }: Props) {
       >
         <label className="grid gap-1.5 font-medium">
           Destino
-          <select className={`${inputClass} font-normal`} value={targetId} onChange={(event) => setTargetId(event.target.value)}>
+          <select className={`${pickerClass} w-full font-normal`} value={targetId} onChange={(event) => setTargetId(event.target.value)}>
             {targets.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             {can('environment.manage') && <option value="">Un entorno nuevo</option>}
           </select>
@@ -52,8 +52,8 @@ export function DuplicateDialog({ source, environments, onClose }: Props) {
         {target ? (
           <fieldset className="grid gap-2">
             <legend className="mb-1.5 font-medium">Si una variable ya existe</legend>
-            <label className="flex gap-2"><input type="radio" name="strategy" value="skip" defaultChecked className="accent-accent" />Conservar la del destino</label>
-            <label className="flex gap-2"><input type="radio" name="strategy" value="overwrite" className="accent-accent" />Sobrescribirla con la de {source.name}</label>
+            <label className="flex gap-2"><input type="radio" name="strategy" value="skip" defaultChecked />Conservar la del destino</label>
+            <label className="flex gap-2"><input type="radio" name="strategy" value="overwrite" />Sobrescribirla con la de {source.name}</label>
           </fieldset>
         ) : (
           <Field label="Nombre del entorno nuevo" name="newName" required maxLength={50} autoComplete="off" />

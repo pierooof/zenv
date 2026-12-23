@@ -70,9 +70,9 @@ function Sessions() {
   return (
     <>
       <ErrorMessage error={sessions.error ?? revoke.error} />
-      <ul className="divide-y divide-line rounded-md border border-line bg-surface">
+      <ul className="sheet divide-y divide-line">
         {sessions.data?.map((s) => (
-          <li key={s.id} className="flex items-center justify-between gap-4 px-3 py-2">
+          <li key={s.id} className="flex items-center justify-between gap-4 py-2.5">
             <div className="min-w-0">
               <p className="truncate" title={s.userAgent ?? ''}>{s.userAgent ?? 'Navegador desconocido'}</p>
               <p className="text-muted">{s.ip} · {formatAgo(s.lastSeenAt)}</p>
@@ -102,7 +102,7 @@ export function AccountPage() {
   const { data: me } = useMe();
   if (!me) return null;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-7xl">
       <PageTitle>Tu cuenta</PageTitle>
       <Section title="Perfil"><Profile me={me} /></Section>
       <Section title="Contraseña"><PasswordForm /></Section>

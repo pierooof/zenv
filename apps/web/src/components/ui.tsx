@@ -2,14 +2,14 @@ import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, ty
 import { ApiError } from '../lib/api.ts';
 
 const variants = {
-  primary: 'bg-accent text-accent-ink hover:opacity-90',
-  secondary: 'border border-line bg-surface hover:bg-hover',
-  ghost: 'text-muted hover:bg-hover hover:text-ink',
-  danger: 'border border-danger text-danger hover:bg-danger hover:text-canvas',
+  primary: 'closes h-9 bg-ink px-4 text-canvas [--fill-ink:var(--open-ink)] [--fill:var(--open)]',
+  secondary: 'closes h-9 border-2 border-ink px-3.5 [--fill-ink:var(--canvas)] [--fill:var(--ink)]',
+  ghost: 'equals-under px-0 pt-1',
+  danger: 'closes h-9 border-2 border-danger px-3.5 text-danger [--fill-ink:var(--canvas)] [--fill:var(--danger)]',
 };
 
 export const buttonClass = (variant: keyof typeof variants = 'secondary') =>
-  `inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]}`;
+  `inline-flex items-center justify-center gap-1.5 rounded-control font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]}`;
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof variants; busy?: boolean };
 
@@ -20,8 +20,11 @@ export function Button({ variant, busy = false, disabled, className = '', type =
   );
 }
 
-export const inputClass =
-  'w-full rounded-md border border-control bg-surface px-2.5 py-1.5 placeholder:text-muted disabled:opacity-60';
+const controlClass =
+  'rounded-control border border-control bg-surface py-2 pl-3 placeholder:text-muted focus-visible:border-ink focus-visible:outline-offset-0 disabled:opacity-60';
+
+export const inputClass = `${controlClass} w-full pr-3`;
+export const pickerClass = `${controlClass} picker max-w-full pr-9`;
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode; error?: string | undefined };
 
@@ -59,7 +62,7 @@ export function Checkbox({ label, hint, ...props }: InputHTMLAttributes<HTMLInpu
   return (
     <div>
       <label className="flex items-center gap-2 font-medium">
-        <input type="checkbox" aria-describedby={hint ? id : undefined} className="size-4 accent-accent" {...props} />
+        <input type="checkbox" aria-describedby={hint ? id : undefined} className="size-4" {...props} />
         {label}
       </label>
       {hint && <p id={id} className="mt-1 pl-6 text-muted">{hint}</p>}
@@ -106,26 +109,28 @@ export function Dialog({ title, onClose, children, wide = false }: { title: stri
         event.preventDefault();
         onClose();
       }}
-      className={`w-full ${wide ? 'max-w-3xl' : 'max-w-md'} rounded-lg border border-line bg-surface p-5 text-ink shadow-lg`}
+      className={`w-full ${wide ? 'max-w-3xl' : 'max-w-md'} between-bars bg-surface p-6 text-ink`}
     >
-      <h2 id={titleId} className="mb-4 text-base font-semibold">{title}</h2>
+      <h2 id={titleId} className="display mb-5 text-2xl">{title}</h2>
       {children}
     </dialog>
   );
 }
 
-export function PageTitle({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+/** `title` da nombre a la pestaña cuando el contenido no es solo texto. */
+export function PageTitle({ children, actions, title }: { children: ReactNode; actions?: ReactNode; title?: string }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-lg font-semibold">{children}</h1>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <title>{`${title ?? String(children)} · Zenv`}</title>
+      <h1 className="display min-w-0 text-[clamp(2rem,1.4rem+2.6vw,3.5rem)]">{children}</h1>
+      {actions && <div className="flex flex-wrap gap-2 pb-1">{actions}</div>}
     </div>
   );
 }
 
 export const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="grid gap-4 border-t border-line py-6">
-    <h2 className="text-base font-semibold">{title}</h2>
-    {children}
+  <section className="grid gap-5 grid-cols-[minmax(0,1fr)] border-t-2 border-ink py-8 md:grid-cols-[14rem_1fr] md:gap-8">
+    <h2 className="display text-xl">{title}</h2>
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5 [&>.sheet]:border-t [&>.sheet]:border-line">{children}</div>
   </section>
 );

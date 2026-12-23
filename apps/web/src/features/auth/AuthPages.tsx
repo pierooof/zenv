@@ -2,11 +2,12 @@ import { PASSWORD_MIN } from '@zenv/shared';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { Sign } from '../../components/Sign.tsx';
 import { Button, ErrorMessage, Field } from '../../components/ui.tsx';
 import { api, ApiError } from '../../lib/api.ts';
 import { refreshSession, useConfig } from '../../lib/session.ts';
 
-export const linkClass = 'text-accent underline underline-offset-2';
+export const linkClass = 'underline decoration-2 underline-offset-4 hover:bg-open hover:text-open-ink';
 const passwordHint = `Mínimo ${PASSWORD_MIN} caracteres. Una frase larga funciona bien.`;
 
 const fields = (event: FormEvent<HTMLFormElement>) => {
@@ -17,21 +18,30 @@ const fields = (event: FormEvent<HTMLFormElement>) => {
 export function AuthLayout({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   const { data: config } = useConfig();
   return (
-    <main className="mx-auto w-full max-w-sm px-5 py-16">
-      <p className="mb-8 font-semibold">Zenv</p>
-      <h1 className="mb-5 text-xl font-semibold">{title}</h1>
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1">
+      <title>{`${title} · Zenv`}</title>
+      <header className="flex items-center gap-4 overflow-hidden bg-open p-5 text-open-ink lg:flex-col lg:items-start lg:justify-between lg:gap-8 lg:p-10">
+        <Sign kind="zenv" className="size-28 shrink-0 lg:-ml-[4%] lg:h-auto lg:w-[min(100%,78dvh)]" />
+        <p className="lg:max-w-md lg:text-xl">
+          <strong className="display block text-3xl lg:mb-2 lg:text-6xl">Zenv</strong>
+          Variables de entorno cifradas. Cada lectura queda registrada.
+        </p>
+      </header>
+      <main className="mx-auto w-full max-w-md px-5 py-10 sm:py-16 lg:self-center">
+      <h1 className="display mb-8 text-[clamp(2rem,1.6rem+1.6vw,3rem)]">{title}</h1>
       {config?.demoMode && (
-        <p className="mb-5 rounded-md border border-warn p-3 text-warn">
+        <p className="mb-5 border-l-8 border-warn pl-3 text-warn">
           Esto es una demostración pública. No guardes secretos reales.
         </p>
       )}
       {children}
-      {footer && <div className="mt-6 grid gap-2 text-muted">{footer}</div>}
-    </main>
+      {footer && <div className="mt-8 grid justify-items-start gap-3">{footer}</div>}
+      </main>
+    </div>
   );
 }
 
-const Sent = ({ children }: { children: ReactNode }) => <output className="block rounded-md border border-line bg-surface p-3">{children}</output>;
+const Sent = ({ children }: { children: ReactNode }) => <output className="block border-l-8 border-ink py-1 pl-4 text-lg">{children}</output>;
 
 /** Lee el token del enlace del correo y lo quita de la barra de direcciones y del historial. */
 export function useLinkToken() {

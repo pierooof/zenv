@@ -2,7 +2,7 @@ import { canManageRole, type Invitation, invitableRoles, type Member, type Role 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { ConfirmButton } from '../../components/confirm.tsx';
-import { Button, ErrorMessage, Field, inputClass, Loading, PageTitle, Section } from '../../components/ui.tsx';
+import { Button, ErrorMessage, Field, pickerClass, Loading, PageTitle, Section } from '../../components/ui.tsx';
 import { api } from '../../lib/api.ts';
 import { formatDate } from '../../lib/format.ts';
 import { roleHints, roleLabels } from '../../lib/labels.ts';
@@ -10,7 +10,7 @@ import { queryClient, useMe } from '../../lib/session.ts';
 import { useNavigate } from 'react-router';
 import { useProject } from './useProject.ts';
 
-const cell = 'px-3 py-2 text-left';
+const cell = 'py-2.5 pr-4 text-left';
 
 export function MembersPage() {
   const { project, projectId, path, can } = useProject();
@@ -29,7 +29,7 @@ export function MembersPage() {
     <>
       <PageTitle>Miembros</PageTitle>
       <ErrorMessage error={members.error ?? changeRole.error} />
-      <div className="mb-6 overflow-x-auto rounded-md border border-line bg-surface">
+      <div className="mb-6 sheet overflow-x-auto">
         <table className="w-full">
           <thead className="border-b border-line text-muted">
             <tr><th className={cell}>Nombre</th><th className={cell}>Correo</th><th className={cell}>Rol</th><th className={cell}><span className="sr-only">Acciones</span></th></tr>
@@ -81,7 +81,7 @@ type RoleSelectProps = { label: string; options: readonly Role[]; value?: Role; 
 
 function RoleSelect({ label, options, onChange, ...props }: RoleSelectProps) {
   return (
-    <select aria-label={label} className={`${inputClass} w-auto`} {...props} onChange={(event) => onChange?.(event.target.value)}>
+    <select aria-label={label} className={pickerClass} {...props} onChange={(event) => onChange?.(event.target.value)}>
       {options.map((role) => <option key={role} value={role}>{roleLabels[role]}</option>)}
     </select>
   );
@@ -119,9 +119,9 @@ function Invitations({ path, projectId, roles }: { path: string; projectId: stri
         {roles.map((role) => <div key={role}><dt className="inline font-medium">{roleLabels[role]}: </dt><dd className="inline">{roleHints[role]}</dd></div>)}
       </dl>
       {!!pending.data?.length && (
-        <ul aria-label="Invitaciones pendientes" className="divide-y divide-line rounded-md border border-line bg-surface">
+        <ul aria-label="Invitaciones pendientes" className="sheet divide-y divide-line">
           {pending.data.map((i) => (
-            <li key={i.id} className="flex items-center justify-between gap-4 px-3 py-2">
+            <li key={i.id} className="flex items-center justify-between gap-4 py-2.5">
               <span>{i.email} <span className="text-muted">· {roleLabels[i.role]} · caduca el {formatDate(i.expiresAt)}</span></span>
               {roles.includes(i.role) && <Button busy={revoke.isPending} onClick={() => revoke.mutate(i.id)}>Revocar</Button>}
             </li>
