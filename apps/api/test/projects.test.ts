@@ -20,7 +20,18 @@ test('T-PRJ-01: crear, editar, listar y eliminar un proyecto', async () => {
   expect(environments.map((e) => [e.name, e.isProtected])).toEqual([['Development', false], ['Production', true], ['Staging', false]]);
 
   expect((await owner.patch(`/projects/${p}`, { name: 'pagos', description: 'Cobros' })).body).toEqual({ id: p, name: 'pagos', description: 'Cobros', role: 'OWNER' });
-  expect((await owner.get('/projects')).body).toMatchObject([{ id: p, name: 'pagos', role: 'OWNER', environmentCount: 3 }]);
+  const { dev } = await s.environments(owner, p);
+  await owner.post(dev.variables, { name: 'A', value: 'x' });
+  const { id: deleted } = (await owner.post(dev.variables, { name: 'B', value: 'x' })).body;
+  await owner.delete(`${dev.variables}/${deleted}`);
+  expect((await owner.get('/projects')).body).toMatchObject([{
+    id: p, name: 'pagos', role: 'OWNER',
+    environments: [
+      { id: dev.id, name: 'Development', isProtected: false, variableCount: 1 },
+      { name: 'Staging', isProtected: false, variableCount: 0 },
+      { name: 'Production', isProtected: true, variableCount: 0 },
+    ],
+  }]);
   expectError(await owner.patch(`/projects/${p}`, { id: randomUUID() }), 400, 'VALIDATION_ERROR');
 
   await oldSession(owner);
@@ -28,7 +39,9 @@ test('T-PRJ-01: crear, editar, listar y eliminar un proyecto', async () => {
   await owner.post('/auth/reauthenticate', { password });
   expect((await owner.delete(`/projects/${p}`)).status).toBe(204);
   expectError(await owner.get(`/projects/${p}`), 404, 'NOT_FOUND');
-  expect(await actionsOf(p)).toEqual(['project.created', 'project.updated', 'project.deleted', 'access.denied']);
+  expect(await actionsOf(p)).toEqual([
+    'project.created', 'project.updated', 'variable.created', 'variable.created', 'variable.deleted', 'project.deleted', 'access.denied',
+  ]);
 });
 
 test('T-PRJ-02: invitar y aceptar, solo con el correo invitado y una vez', async () => {

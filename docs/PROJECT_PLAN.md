@@ -274,7 +274,7 @@ Interfaz en español, código en inglés. Referencias: densidad de Linear, sobri
 ```
 
 **Otras vistas**
-- **Dashboard:** proyectos con su rol, número de entornos y último cambio. Si no hay ninguno, una acción para crear el primero.
+- **Dashboard:** proyectos con su rol, último cambio y entornos, cada uno con su número de variables y enlace directo. Debajo, los últimos cambios de todos los proyectos. Si no hay ninguno, una acción para crear el primero.
 - **Historial:** lista cronológica con filtros por entorno; muestra quién, qué y cuándo, nunca el valor.
 - **Importación:** archivo o texto, tabla de resultado por línea, elección de omitir o sobrescribir y confirmación.
 - **Entorno protegido:** etiqueta con candado junto al selector y petición de contraseña al revelar.
@@ -702,6 +702,7 @@ Al exportar se elige el primer entrecomillado que conserve el valor exacto: sin 
 |---|---|---|---|
 | H-01 | `GET P/history` | `history.read` | Cambios de entornos y variables: quién, qué y cuándo |
 | H-02 | `GET P/audit` | `audit.read` | Todos los eventos del proyecto, con IP |
+| H-03 | `GET /activity` | Sesión; solo los propios | Los 8 últimos cambios de H-01 entre todos los proyectos de los que se es miembro |
 | S-01 | `GET /healthz` (sin prefijo) | Público | Solo estado; comprueba la base de datos |
 | S-02 | `GET /config` | Público | Si el registro está abierto y si es una demo |
 

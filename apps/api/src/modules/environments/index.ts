@@ -11,9 +11,12 @@ import type { Routes } from '../../http/route.ts';
 import { audit } from '../audit/index.ts';
 import { requireRecentPassword } from '../auth/index.ts';
 
-const withCount = { _count: { select: { variables: { where: { deletedAt: null } } } } } satisfies Prisma.EnvironmentInclude;
+export const withCount = { _count: { select: { variables: { where: { deletedAt: null } } } } } satisfies Prisma.EnvironmentInclude;
 
-const present = ({ _count, ...environment }: Prisma.EnvironmentGetPayload<{ include: typeof withCount }>) => ({
+/** Orden en que se muestran los entornos de un proyecto. */
+export const displayOrder = [{ createdAt: 'asc' }, { name: 'asc' }] satisfies Prisma.EnvironmentOrderByWithRelationInput[];
+
+export const present = ({ _count, ...environment }: Prisma.EnvironmentGetPayload<{ include: typeof withCount }>) => ({
   ...environment,
   variableCount: _count.variables,
 });
@@ -41,7 +44,7 @@ export function environmentRoutes(routes: Routes) {
       const environments = await tx.environment.findMany({
         where: { projectId: access.projectId },
         include: withCount,
-        orderBy: [{ createdAt: 'asc' }, { name: 'asc' }],
+        orderBy: displayOrder,
       });
       return environments.map(present);
     },

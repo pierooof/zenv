@@ -11,6 +11,7 @@ import { HttpError } from '../../http/errors.ts';
 import type { Routes } from '../../http/route.ts';
 import { audit } from '../audit/index.ts';
 import { createProjectKey } from '../crypto/index.ts';
+import { displayOrder, present, withCount } from '../environments/index.ts';
 
 export { type Access, AccessDenied, authorize } from './authorize.ts';
 export { memberRoutes } from './members.ts';
@@ -25,7 +26,7 @@ export function projectRoutes({ db, config }: Deps, routes: Routes) {
   routes.signedIn({ method: 'get', path: '/projects', response: projectListSchema }, async ({ session }) => {
     const memberships = await db.projectMember.findMany({
       where: { userId: session.userId },
-      include: { project: { include: { _count: { select: { environments: true } } } } },
+      include: { project: { include: { environments: { include: withCount, orderBy: displayOrder } } } },
       orderBy: { project: { name: 'asc' } },
     });
     const changes = await db.variable.groupBy({
@@ -37,7 +38,7 @@ export function projectRoutes({ db, config }: Deps, routes: Routes) {
     return memberships.map(({ project, role }) => ({
       ...project,
       role,
-      environmentCount: project._count.environments,
+      environments: project.environments.map(present),
       lastChangeAt: new Date(Math.max(project.updatedAt.getTime(), lastChange.get(project.id)?.getTime() ?? 0)),
     }));
   });

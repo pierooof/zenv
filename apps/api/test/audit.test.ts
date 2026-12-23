@@ -81,6 +81,32 @@ test('el historial se pagina y se filtra por entorno', async () => {
   expectError(await owner.get(`/projects/${p}/history?cursor=x`), 400, 'VALIDATION_ERROR');
 });
 
+test('la actividad reúne los últimos cambios de los proyectos de cada uno', async () => {
+  const [a, foreign] = [await setup(), await setup()];
+  const guest = await s.addMember(a.owner, a.p, 'VIEWER');
+  const activity = async () => (await guest.get('/activity')).body as (Event & { projectId: string; project: string })[];
+  expect(await activity()).toEqual([]);
+
+  const own = (await guest.post('/projects', { name: 'propio' })).body.id;
+  const { id } = (await a.owner.post(a.dev.variables, { name: 'A', value: 'marcador' })).body;
+  await a.owner.post(`${a.dev.variables}/${id}/reveal`);
+  await guest.post((await s.environments(guest, own)).staging.variables, { name: 'B', value: 'marcador' });
+  await foreign.owner.post(foreign.dev.variables, { name: 'AJENA', value: 'marcador' });
+  const items = await activity();
+  expect(items).toMatchObject([
+    { action: 'variable.created', actor: 'VIEWER', projectId: own, project: 'propio', environment: 'Staging', metadata: { name: 'B' } },
+    { action: 'variable.created', actor: 'Ana', projectId: a.p, project: 'api-pagos', environment: 'Development', metadata: { name: 'A' } },
+  ]);
+  expect(JSON.stringify(items)).not.toMatch(/"ip"|marcador/);
+
+  await s.db.auditEvent.createMany({
+    data: Array.from({ length: 10 }, (_, i) => ({ action: 'variable.deleted', projectId: a.p, metadata: { name: `V${i}` } })),
+  });
+  expect(await activity()).toHaveLength(8);
+  await a.owner.delete(`/projects/${a.p}/members/${guest.id}`);
+  expect((await activity()).map((e) => e.projectId)).toEqual([own]);
+});
+
 test('T-AUD-04: si no se puede auditar, no hay cambio ni valor', async () => {
   const { owner, p, dev } = await setup();
   const { id } = (await owner.post(dev.variables, { name: 'A', value: 'marcador' })).body;

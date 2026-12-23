@@ -1,4 +1,4 @@
-import { expect, mailLink, signUp, test } from './helpers.ts';
+import { expect, mailLink, newProject, signUp, test } from './helpers.ts';
 
 test('crear un proyecto, invitar y eliminar', async ({ page, browser }) => {
   const guestContext = await browser.newContext({ ignoreHTTPSErrors: true, extraHTTPHeaders: { 'x-forwarded-for': '10.99.0.1' } });
@@ -41,4 +41,20 @@ test('crear un proyecto, invitar y eliminar', async ({ page, browser }) => {
   await dialog.getByLabel(/Escribe/).fill('api-pagos');
   await dialog.getByRole('button', { name: 'Eliminar proyecto' }).click();
   await expect(page.getByText('Aún no tienes proyectos')).toBeVisible();
+});
+
+test('la pantalla de proyectos muestra los entornos y la actividad', async ({ page }) => {
+  await newProject(page);
+  await page.getByRole('button', { name: 'Nueva variable' }).click();
+  await page.getByRole('dialog').getByLabel('Nombre').fill('API_KEY');
+  await page.getByRole('dialog').getByLabel('Valor').fill('valor-marcador');
+  await page.getByRole('button', { name: 'Crear variable' }).click();
+  await expect(page.getByRole('button', { name: 'API_KEY', exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Zenv' }).click();
+  await expect(page.getByRole('link', { name: 'Development 1 variable' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Actividad reciente' }).getByRole('listitem')).toHaveText(/Ana creó API_KEY.*api-pagos · Development/);
+  await page.getByRole('link', { name: 'Staging Vacío · Añadir variables' }).click();
+  await expect(page).toHaveTitle('Staging · Zenv');
+  await expect(page.getByText('Este entorno aún no tiene variables')).toBeVisible();
 });

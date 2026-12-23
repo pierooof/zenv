@@ -20,6 +20,6 @@ export function createApi(deps: Deps) {
   variableRoutes(deps, routes);
   copyRoutes(deps, routes);
   transferRoutes(deps, routes);
-  auditRoutes(routes);
+  auditRoutes(deps, routes);
   return routes;
 }

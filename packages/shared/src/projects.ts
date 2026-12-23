@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isoDate } from './auth.ts';
+import { environmentListSchema } from './environments.ts';
 import { invitableRoles, roles } from './rules.ts';
 
 const name = z.string().trim().min(1).max(100);
@@ -21,7 +22,7 @@ export const projectSchema = z.object({ id: z.string(), name: z.string(), descri
 export type Project = z.infer<typeof projectSchema>;
 
 export const projectListSchema = z.array(
-  projectSchema.extend({ environmentCount: z.number(), lastChangeAt: isoDate }),
+  projectSchema.extend({ environments: environmentListSchema, lastChangeAt: isoDate }),
 );
 export type ProjectListItem = z.infer<typeof projectListSchema>[number];
 
