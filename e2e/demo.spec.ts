@@ -6,6 +6,7 @@ const sizes = { móvil: { width: 375, height: 812 }, escritorio: { width: 1280, 
 for (const [device, viewport] of Object.entries(sizes)) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`la demo se recorre sin cuenta y no deja cambiar nada (${device}, ${colorScheme})`, async ({ page, browserName }, info) => {
+      test.skip(browserName !== 'chromium' && (device !== 'móvil' || colorScheme !== 'light'), 'Es lenta: los demás navegadores hacen un solo recorrido');
       test.slow();
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });

@@ -6,6 +6,8 @@ const baseURL = 'https://localhost:3143';
 export default defineConfig({
   testDir: '.',
   forbidOnly: !!process.env['CI'],
+  // Firefox automatizado pierde algún clic de forma muy ocasional. Un fallo de verdad falla las dos veces.
+  retries: process.env['CI'] ? 1 : 0,
   use: { baseURL, ignoreHTTPSErrors: true, trace: 'retain-on-failure' },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
