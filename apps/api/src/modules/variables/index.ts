@@ -100,7 +100,7 @@ export function variableRoutes({ config }: Deps, routes: Routes) {
   );
 
   routes.inProject(
-    { method: 'post', path: `${base}/:v/reveal`, action: 'variable.reveal', reauth: 'protected', params, response: revealedSchema, limits: [revealLimit] },
+    { method: 'post', path: `${base}/:v/reveal`, action: 'variable.reveal', reauth: 'protected', demo: true, params, response: revealedSchema, limits: [revealLimit] },
     ({ tx, access, params: { v }, session, meta }) =>
       withProjectCipher(tx, keyring, access.projectId, async (cipher) => {
         const variable = await findVariable(tx, access, v);
@@ -128,7 +128,7 @@ export function variableRoutes({ config }: Deps, routes: Routes) {
 
   routes.inProject(
     {
-      method: 'post', path: `${base}/:v/versions/:n/reveal`, action: 'variable.reveal', reauth: 'protected',
+      method: 'post', path: `${base}/:v/versions/:n/reveal`, action: 'variable.reveal', reauth: 'protected', demo: true,
       params: params.extend({ n: z.coerce.number().int().positive().max(2 ** 31 - 1) }), response: revealedSchema, limits: [revealLimit],
     },
     ({ tx, access, params: { v, n }, session, meta }) =>

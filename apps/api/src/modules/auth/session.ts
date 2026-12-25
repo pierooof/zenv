@@ -1,3 +1,4 @@
+import { isDemo } from '@zenv/shared';
 import { parseCookie } from 'cookie';
 import type { Request, Response } from 'express';
 import { jwtVerify, SignJWT } from 'jose';
@@ -56,6 +57,8 @@ export async function authenticate({ config, db }: Pick<Deps, 'config' | 'db'>, 
     },
   );
 
+  if (isDemo(sub) && !config.demoLoginEnabled) throw unauthenticated;
+
   const now = Date.now();
   const session = await db.session.findFirst({
     where: {
@@ -76,6 +79,10 @@ export async function authenticate({ config, db }: Pick<Deps, 'config' | 'db'>, 
 }
 
 export function requireRecentPassword(session: Session) {
+  // Sin esto, los 10 minutos posteriores a entrar valdrían como contraseña reciente.
+  if (isDemo(session.userId)) {
+    throw new HttpError(403, 'DEMO_READ_ONLY', 'Zenv pide aquí la contraseña del usuario, y la demo no tiene');
+  }
   if (Date.now() - session.reauthenticatedAt.getTime() > REAUTH_MS) {
     throw new HttpError(403, 'REAUTH_REQUIRED', 'Vuelve a introducir tu contraseña');
   }

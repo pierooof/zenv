@@ -1,5 +1,9 @@
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useEffect, useId, useRef } from 'react';
+import { Link } from 'react-router';
 import { ApiError } from '../lib/api.ts';
+import { useConfig } from '../lib/session.ts';
+
+export const linkClass = 'underline decoration-2 underline-offset-4 hover:bg-open hover:text-open-ink';
 
 const variants = {
   primary: 'closes h-9 bg-ink px-4 text-canvas [--fill-ink:var(--open-ink)] [--fill:var(--open)]',
@@ -77,9 +81,16 @@ const detailMessages: Record<string, string> = {
   custom: 'no está permitido',
 };
 
+/** Para los visitantes de la demo. No aparece si el registro está cerrado. */
+export function SignUpLink() {
+  const { data: config } = useConfig();
+  return config?.registrationEnabled ? <Link to="/registro" className={linkClass}>Crear una cuenta</Link> : null;
+}
+
 export function ErrorMessage({ error }: { error: unknown }) {
   if (!error) return null;
   const known = error instanceof ApiError ? error : undefined;
+  if (known?.code === 'DEMO_READ_ONLY') return <p role="alert" className="whitespace-normal">{known.message}. <SignUpLink /></p>;
   const detail = known?.details[0];
   return (
     <p role="alert" className="text-danger">

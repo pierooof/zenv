@@ -39,6 +39,8 @@ function resendMailer(key: string, from: string): Mailer {
 
 /** Envía sin esperar: el tiempo de respuesta no debe revelar si la cuenta existe. */
 export function sendInBackground(mailer: Mailer, logger: Logger, mail: Mail) {
+  // Las cuentas de la demo y las eliminadas usan este dominio, que nunca existe.
+  if (mail.to.endsWith('.invalid')) return;
   mailer.send(mail).catch((error: unknown) => {
     const code = error instanceof Error && 'code' in error ? error.code : undefined;
     logger.error({ code }, 'no se pudo enviar un correo');

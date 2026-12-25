@@ -29,7 +29,7 @@ export function MembersPage() {
     <>
       <PageTitle>Miembros</PageTitle>
       <ErrorMessage error={members.error ?? changeRole.error} />
-      <div className="mb-6 sheet overflow-x-auto">
+      <div className="relative mb-6 sheet overflow-x-auto">
         <table className="w-full">
           <thead className="border-b border-line text-muted">
             <tr><th className={cell}>Nombre</th><th className={cell}>Correo</th><th className={cell}>Rol</th><th className={cell}><span className="sr-only">Acciones</span></th></tr>

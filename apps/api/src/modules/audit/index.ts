@@ -59,6 +59,8 @@ type Entry<A extends AuditAction> = {
   projectId?: string;
   environmentId?: string;
   target?: { type: string; id: string };
+  /** Solo para los datos de ejemplo de la demo. */
+  createdAt?: Date;
 } & (Record<string, never> extends z.input<(typeof metadataSchemas)[A]>
   ? { metadata?: undefined }
   : { metadata: z.input<(typeof metadataSchemas)[A]> });
@@ -67,6 +69,7 @@ type Entry<A extends AuditAction> = {
 export async function audit<A extends AuditAction>(tx: Prisma.TransactionClient, entry: Entry<A>) {
   await tx.auditEvent.create({
     data: {
+      ...(entry.createdAt && { createdAt: entry.createdAt }),
       action: entry.action,
       outcome: entry.outcome ?? 'SUCCESS',
       actorId: entry.actorId ?? null,

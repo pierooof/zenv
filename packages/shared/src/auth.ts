@@ -40,5 +40,5 @@ export const sessionsSchema = z.array(
 );
 export type SessionInfo = z.infer<typeof sessionsSchema>[number];
 
-export const publicConfigSchema = z.object({ registrationEnabled: z.boolean(), demoMode: z.boolean() });
+export const publicConfigSchema = z.object({ registrationEnabled: z.boolean(), demoMode: z.boolean(), demoLoginEnabled: z.boolean() });
 export type PublicConfig = z.infer<typeof publicConfigSchema>;

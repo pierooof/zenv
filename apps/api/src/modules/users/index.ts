@@ -1,4 +1,4 @@
-import { changePasswordSchema, meSchema, sessionsSchema, updateMeSchema } from '@zenv/shared';
+import { changePasswordSchema, isDemo, meSchema, sessionsSchema, updateMeSchema } from '@zenv/shared';
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
@@ -41,7 +41,11 @@ export function userRoutes({ db }: Deps, routes: Routes, passwordLimits: Request
 
   routes.signedIn({ method: 'get', path: '/me/sessions', response: sessionsSchema }, async ({ session }) => {
     const sessions = await db.session.findMany({
-      where: { userId: session.userId, revokedAt: null, expiresAt: { gt: new Date() } },
+      where: {
+        userId: session.userId, revokedAt: null, expiresAt: { gt: new Date() },
+        // Las demás sesiones de la demo son de otras personas.
+        ...(isDemo(session.userId) && { id: session.id }),
+      },
       orderBy: { lastSeenAt: 'desc' },
     });
     return sessions.map((s) => ({ ...s, isCurrent: s.id === session.id }));

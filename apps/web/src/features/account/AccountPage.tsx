@@ -75,7 +75,7 @@ function Sessions() {
           <li key={s.id} className="flex items-center justify-between gap-4 py-2.5">
             <div className="min-w-0">
               <p className="truncate" title={s.userAgent ?? ''}>{s.userAgent ?? 'Navegador desconocido'}</p>
-              <p className="text-muted">{s.ip} · {formatAgo(s.lastSeenAt)}</p>
+              <p className="text-muted">{s.ip && `${s.ip} · `}{formatAgo(s.lastSeenAt)}</p>
             </div>
             {s.isCurrent ? <span className="text-muted">Esta sesión</span> : <Button onClick={() => revoke.mutate(s.id)}>Cerrar</Button>}
           </li>

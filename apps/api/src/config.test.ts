@@ -33,6 +33,7 @@ test('lee el secreto del archivo y aplica los valores por defecto', () => {
     jwtKey,
     keyring: { active: 'k1', keys: { k1: jwtKey } },
     registrationEnabled: false,
+    demoLoginEnabled: false,
     trustProxy: 0,
     logLevel: 'info',
   });

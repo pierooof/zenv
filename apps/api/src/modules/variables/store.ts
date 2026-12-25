@@ -17,7 +17,7 @@ export type Change = {
   isSensitive?: boolean | undefined;
 };
 
-const contextOf = (variable: Row, version: number) => ({
+export const contextOf = (variable: Row, version: number) => ({
   environmentId: variable.environmentId, variableId: variable.id, name: variable.name, version,
 });
 

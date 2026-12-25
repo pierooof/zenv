@@ -25,6 +25,7 @@ export async function startServer(overrides: Partial<Config> = {}) {
     keyring: testKeyring,
     registrationEnabled: true,
     demoMode: false,
+    demoLoginEnabled: false,
     trustProxy: 1,
     ...overrides,
   } as Config;

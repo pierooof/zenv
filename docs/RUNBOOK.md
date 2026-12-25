@@ -125,4 +125,9 @@ La demo vive en Railway, detrás de Cloudflare, y no sigue los pasos anteriores:
 - **Variables que pones tú:** `RESEND_API_KEY`, en el servicio `zenv`.
 - **Órdenes de servidor:** con la CLI de Railway, `railway ssh` y después `sh deploy/railway.sh keys verify`, o cualquier otra orden de `zenv`.
 - **`TRUST_PROXY`** contiene la red interna de Railway y las [redes de Cloudflare](https://www.cloudflare.com/ips/). Si Cloudflare añade redes, hay que actualizarla o los límites por IP contarán la suya.
+- **«Ver demo»:** entra sin cuenta con un usuario compartido, sin contraseña y de solo lectura. Para activarlo:
+  1. Con esta versión ya desplegada, `railway ssh` y `sh deploy/railway.sh demo seed`.
+  2. En el servicio `zenv`, `DEMO_LOGIN_ENABLED=true`. Para apagarlo, `false`: también cierra las sesiones de demo abiertas.
+
+  `demo seed` se puede repetir cuando se quiera: rehace los proyectos de ejemplo con fechas recientes y borra la actividad de los visitantes. Solo toca los identificadores fijos de `apps/api/src/demo.ts`.
 - **Es una demo:** quien controle la cuenta de Railway tiene a la vez la base de datos y la clave maestra. Para secretos reales, usa la instalación en un servidor propio.

@@ -3,6 +3,7 @@ import { existsSync, renameSync, writeFileSync } from 'node:fs';
 import { emailSchema, updateMeSchema } from '@zenv/shared';
 import { loadConfig, loadOpsConfig, readKeyring } from './config.ts';
 import { createDb, type Db } from './db.ts';
+import { seedDemo } from './demo.ts';
 import { createMailer } from './mailer.ts';
 import { purgeExpired } from './maintenance.ts';
 import { sendPasswordLink } from './modules/auth/index.ts';
@@ -41,6 +42,18 @@ const commands: Record<string, { usage: string; run: (args: string[]) => Promise
         await db.$disconnect();
       }
     },
+  },
+  'demo seed': {
+    usage: 'demo seed                        Crea, o vuelve a crear, los datos de la demo. No toca a otros usuarios',
+    run: () =>
+      withOps(async (ops, keyring) => {
+        const db = createDb(loadConfig(process.env).databaseUrl);
+        try {
+          print(`Demo preparada: ${await seedDemo(db, ops, keyring)} variables`);
+        } finally {
+          await db.$disconnect();
+        }
+      }),
   },
   'keys generate': {
     usage: 'keys generate <archivo>          Crea el archivo de claves maestras o le añade una, que pasa a ser la activa',

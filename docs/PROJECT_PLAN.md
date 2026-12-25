@@ -100,6 +100,12 @@ La limitación principal: el servidor descifra los valores, así que quien contr
 
 Son **dos despliegues separados**, con base de datos y claves distintas. La demo avisa de que no se introduzcan secretos reales. La instancia personal desactiva el registro abierto con `REGISTRATION_ENABLED=false`.
 
+Con `DEMO_LOGIN_ENABLED`, «Ver demo» abre una sesión con un usuario fijo, sin contraseña y de solo lectura:
+
+- `http/route.ts` rechaza con `DEMO_READ_ONLY` toda ruta con sesión que no sea GET, salvo las marcadas con `demo`: salir, revelar, comparar y exportar.
+- No lee entornos protegidos, porque no puede confirmar una contraseña.
+- Sus sesiones y eventos no guardan la IP, y cada visitante solo ve su propia sesión.
+
 ## 4. Requisitos funcionales
 
 Las columnas API y Pruebas remiten a las secciones [11](#11-diseño-de-endpoints-rest) y [16](#16-testing).
@@ -610,6 +616,7 @@ La web usa la matriz de permisos compartida para ocultar acciones. La API la vue
 | A-06 | `POST /auth/reauthenticate` | Sesión | `auth.reauthenticated`, `auth.login_failed` |
 | A-07 | `POST /auth/forgot-password` | Público | `auth.password_reset_requested` |
 | A-08 | `POST /auth/reset-password` | Público, con token | `auth.password_reset` |
+| A-09 | `POST /auth/demo` | Público, si `DEMO_LOGIN_ENABLED` | `auth.login_succeeded`, sin IP |
 
 ### Cuenta
 
@@ -704,7 +711,7 @@ Al exportar se elige el primer entrecomillado que conserve el valor exacto: sin 
 | H-02 | `GET P/audit` | `audit.read` | Todos los eventos del proyecto, con IP |
 | H-03 | `GET /activity` | Sesión; solo los propios | Los 8 últimos cambios de H-01 entre todos los proyectos de los que se es miembro |
 | S-01 | `GET /healthz` (sin prefijo) | Público | Solo estado; comprueba la base de datos |
-| S-02 | `GET /config` | Público | Si el registro está abierto y si es una demo |
+| S-02 | `GET /config` | Público | Si el registro está abierto, si es una demo y si ofrece «Ver demo» |
 
 ### Códigos de error
 
@@ -712,7 +719,7 @@ Al exportar se elige el primer entrecomillado que conserve el valor exacto: sin 
 |---|---|
 | `400` | Validación o `.env` no válido |
 | `401` | Sin sesión, o caducada |
-| `403` | `FORBIDDEN`, `REAUTH_REQUIRED`, `ORIGIN_REJECTED` o `EMAIL_NOT_VERIFIED` |
+| `403` | `FORBIDDEN`, `REAUTH_REQUIRED`, `ORIGIN_REJECTED`, `EMAIL_NOT_VERIFIED` o `DEMO_READ_ONLY` |
 | `404` | No existe, o no eres miembro |
 | `409` | `VERSION_CONFLICT`, nombre repetido o cuenta que aún es Owner |
 | `413` | Cuerpo demasiado grande |
@@ -1086,6 +1093,7 @@ Los secretos se pasan como **ruta a un archivo**, nunca como valor.
 | `MAIL_FROM` | Sí | `Zenv <no-reply@example.com>` | Remitente |
 | `REGISTRATION_ENABLED` | No | `false` | Registro abierto. Por defecto, `false` |
 | `DEMO_MODE` | No | `false` | Muestra el aviso de no usar secretos reales |
+| `DEMO_LOGIN_ENABLED` | No | `false` | Muestra «Ver demo» y permite entrar en la demo. Antes hay que ejecutar `zenv demo seed` |
 | `TRUST_PROXY` | No | `1` | Número de proxies de confianza, o sus redes separadas por comas |
 | `PEER_IP_HEADER` | No | `x-real-ip` | Cabecera con la IP de la conexión, si la plataforma no la añade a `X-Forwarded-For` |
 | `LOG_LEVEL` | No | `info` | Nivel de log |

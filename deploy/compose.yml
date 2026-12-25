@@ -29,6 +29,7 @@ x-app: &app
     MAIL_FROM: ${MAIL_FROM:?}
     REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
     DEMO_MODE: ${DEMO_MODE:-false}
+    DEMO_LOGIN_ENABLED: ${DEMO_LOGIN_ENABLED:-false}
     TRUST_PROXY: 1
 
 services:

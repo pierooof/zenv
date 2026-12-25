@@ -51,6 +51,7 @@ const schema = z
     MAIL_FROM: z.string().min(3),
     REGISTRATION_ENABLED: z.stringbool().default(false),
     DEMO_MODE: z.stringbool().default(false),
+    DEMO_LOGIN_ENABLED: z.stringbool().default(false),
     // Número de proxies o, si se puede llegar a la aplicación sin pasar por todos, sus redes.
     TRUST_PROXY: z
       .union([z.string().regex(/^\d+$/).transform(Number), z.string().transform((list) => list.split(','))])
@@ -86,6 +87,7 @@ const schema = z
     mailFrom: env.MAIL_FROM,
     registrationEnabled: env.REGISTRATION_ENABLED,
     demoMode: env.DEMO_MODE,
+    demoLoginEnabled: env.DEMO_LOGIN_ENABLED,
     trustProxy: env.TRUST_PROXY,
     peerIpHeader: env.PEER_IP_HEADER,
     logLevel: env.LOG_LEVEL,

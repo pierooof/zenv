@@ -1,4 +1,4 @@
-import { activitySchema, auditSchema, historySchema, pageQuerySchema } from '@zenv/shared';
+import { activitySchema, auditSchema, historySchema, isDemo, pageQuerySchema } from '@zenv/shared';
 import type { Request } from 'express';
 import type { Deps } from '../../deps.ts';
 import type { AuditEvent, Prisma } from '../../generated/prisma/client.ts';
@@ -58,6 +58,12 @@ export function auditRoutes({ db }: Deps, routes: Routes) {
   );
   routes.inProject(
     { method: 'get', path: '/projects/:p/audit', action: 'audit.read', response: auditSchema },
-    ({ tx, access, req }) => listEvents(tx, access.projectId, req.query, {}),
+    async ({ tx, access, req, session }) => {
+      const { projectId } = access;
+      if (!isDemo(session.userId)) return listEvents(tx, projectId, req.query, {});
+      // Quien abra un enlace de la demo con su propia cuenta deja una denegación con su nombre y su IP.
+      const members = await tx.projectMember.findMany({ where: { projectId }, select: { userId: true } });
+      return listEvents(tx, projectId, req.query, { actorId: { in: members.map((m) => m.userId) } });
+    },
   );
 }

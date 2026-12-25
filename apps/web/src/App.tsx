@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
+import { isDemo } from '@zenv/shared';
 import { Link, Navigate, Outlet, Route, Routes } from 'react-router';
 import { Sign } from './components/Sign.tsx';
 import { ThemeToggle } from './components/ThemeToggle.tsx';
-import { Button, ErrorMessage, Loading, PageTitle } from './components/ui.tsx';
+import { Button, ErrorMessage, linkClass, Loading, PageTitle, SignUpLink } from './components/ui.tsx';
 import { AccountPage } from './features/account/AccountPage.tsx';
-import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage, linkClass } from './features/auth/AuthPages.tsx';
+import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './features/auth/AuthPages.tsx';
 import { ReauthProvider } from './features/auth/reauth.tsx';
 import { AuditPage, HistoryPage } from './features/history/HistoryPage.tsx';
 import { DashboardPage } from './features/projects/DashboardPage.tsx';
@@ -28,7 +29,8 @@ const NotFound = () => (
 function SignedOutOnly() {
   const { data: me, isPending } = useMe();
   if (isPending) return <Loading />;
-  return me ? <Navigate to="/" replace /> : <Outlet />;
+  // Desde la demo se puede crear una cuenta o entrar en la propia.
+  return me && !isDemo(me.id) ? <Navigate to="/" replace /> : <Outlet />;
 }
 
 function Shell() {
@@ -40,7 +42,9 @@ function Shell() {
   if (!me) return <Navigate to="/entrar" replace />;
   return (
     <ReauthProvider>
-      {config?.demoMode && (
+      {isDemo(me.id) ? (
+        <p className="border-b border-line px-4 py-1.5 text-center">Estás en la demo: datos inventados, solo lectura. <SignUpLink /></p>
+      ) : config?.demoMode && (
         <p className="border-b border-line px-4 py-1.5 text-center text-warn">Demostración pública: no guardes secretos reales.</p>
       )}
       <a href="#contenido" className="sr-only z-10 bg-open p-3 font-semibold text-open-ink focus:not-sr-only focus:absolute">Saltar al contenido</a>

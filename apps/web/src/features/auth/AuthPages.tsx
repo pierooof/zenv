@@ -4,11 +4,10 @@ import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Sign } from '../../components/Sign.tsx';
 import { ThemeToggle } from '../../components/ThemeToggle.tsx';
-import { Button, ErrorMessage, Field } from '../../components/ui.tsx';
+import { Button, ErrorMessage, Field, linkClass } from '../../components/ui.tsx';
 import { api, ApiError } from '../../lib/api.ts';
 import { refreshSession, useConfig } from '../../lib/session.ts';
 
-export const linkClass = 'underline decoration-2 underline-offset-4 hover:bg-open hover:text-open-ink';
 const passwordHint = `Mínimo ${PASSWORD_MIN} caracteres. Una frase larga funciona bien.`;
 
 const fields = (event: FormEvent<HTMLFormElement>) => {
@@ -56,7 +55,15 @@ export function useLinkToken() {
 
 export function LoginPage() {
   const { data: config } = useConfig();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
+  const demo = useMutation({
+    mutationFn: () => api('POST', '/auth/demo'),
+    onSuccess: async () => {
+      await refreshSession();
+      await navigate('/');
+    },
+  });
   const login = useMutation({
     mutationFn: (body: Record<string, string>) => api('POST', '/auth/login', body),
     onSuccess: refreshSession,
@@ -73,6 +80,13 @@ export function LoginPage() {
         </>
       }
     >
+      {config?.demoLoginEnabled && (
+        <div className="mb-8 grid gap-2 border-b border-line pb-8">
+          <Button variant="primary" className="h-11 text-lg" busy={demo.isPending} onClick={() => demo.mutate()}>Ver demo</Button>
+          <p className="text-muted">Sin cuenta ni contraseña. Datos inventados, solo para mirar.</p>
+          <ErrorMessage error={demo.error} />
+        </div>
+      )}
       <form className="grid gap-4" onSubmit={(event) => login.mutate(fields(event))}>
         <Field label="Correo" name="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Contraseña" name="password" type="password" autoComplete="current-password" required />

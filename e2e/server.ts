@@ -6,6 +6,9 @@ import { createServer } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pipeline } from 'node:stream';
+import { loadConfig, loadOpsConfig } from '../apps/api/src/config.ts';
+import { createDb } from '../apps/api/src/db.ts';
+import { seedDemo } from '../apps/api/src/demo.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'zenv-e2e-'));
 const [key, cert] = [join(dir, 'key.pem'), join(dir, 'cert.pem')];
@@ -30,5 +33,9 @@ createServer(tls, (req, res) => {
   upstream.on('error', () => res.destroy());
   pipeline(req, upstream, ignore);
 }).listen(new URL(process.env['APP_ORIGIN'] ?? '').port);
+
+const [db, ops] = [createDb(loadConfig(process.env).databaseUrl), createDb(loadOpsConfig(process.env).OPS_DATABASE_URL_FILE)];
+await seedDemo(db, ops, loadConfig(process.env).keyring);
+await Promise.all([db.$disconnect(), ops.$disconnect()]);
 
 await import('../apps/api/src/server.ts');

@@ -10,6 +10,10 @@ export const LIMITS = {
   importBytes: 256 * 1024,
 } as const;
 
+/** Usuario que comparten los visitantes de la demo. Fijo: nadie más puede tenerlo. */
+export const DEMO_USER_ID = '00000000-0000-4000-8000-00000000de00';
+export const isDemo = (userId: string) => userId === DEMO_USER_ID;
+
 export const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** De menor a mayor: cada rol incluye los permisos de los anteriores. */

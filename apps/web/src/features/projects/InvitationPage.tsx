@@ -1,9 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
-import { Button, ErrorMessage, Loading } from '../../components/ui.tsx';
+import { Button, ErrorMessage, linkClass, Loading } from '../../components/ui.tsx';
 import { api } from '../../lib/api.ts';
 import { queryClient, useMe } from '../../lib/session.ts';
-import { AuthLayout, linkClass, useLinkToken } from '../auth/AuthPages.tsx';
+import { AuthLayout, useLinkToken } from '../auth/AuthPages.tsx';
 
 export function InvitationPage() {
   const token = useLinkToken();

@@ -1,4 +1,5 @@
 import {
+  DEMO_USER_ID,
   emailSchema,
   loginSchema,
   publicConfigSchema,
@@ -151,7 +152,21 @@ export function authRoutes(deps: Deps, routes: Routes, passwordLimits: ReturnTyp
     },
   );
 
-  routes.signedIn({ method: 'post', path: '/auth/logout' }, async ({ res, session, meta }) => {
+  // Usuario fijo, sin contraseña y de solo lectura: ver `demo` en http/route.ts.
+  routes.open(
+    { method: 'post', path: '/auth/demo', limits: [limitRequests({ windowMs: 15 * MINUTE, limit: 10 })] },
+    async ({ req, res, meta: { requestId } }) => {
+      const user = config.demoLoginEnabled && (await db.user.findUnique({ where: { id: DEMO_USER_ID } }));
+      if (!user) throw new HttpError(404, 'NOT_FOUND', 'La demo no está disponible');
+      const meta = { ip: null, requestId };
+      await db.$transaction(async (tx) => {
+        await startSession(deps, tx, req, res, user.id, meta);
+        await audit(tx, { action: 'auth.login_succeeded', meta, actorId: user.id });
+      });
+    },
+  );
+
+  routes.signedIn({ method: 'post', path: '/auth/logout', demo: true }, async ({ res, session, meta }) => {
     await db.$transaction(async (tx) => {
       await tx.session.updateMany({ where: { id: session.id }, data: { revokedAt: new Date() } });
       await audit(tx, { action: 'auth.logged_out', meta, actorId: session.userId });

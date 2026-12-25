@@ -75,7 +75,7 @@ export function copyRoutes({ config: { keyring } }: Deps, routes: Routes) {
   );
 
   routes.inProject(
-    { method: 'post', path: '/projects/:p/environments/compare', action: 'project.read', body: compareSchema, response: comparisonSchema },
+    { method: 'post', path: '/projects/:p/environments/compare', action: 'project.read', demo: true, body: compareSchema, response: comparisonSchema },
     async ({ tx, access, body, session, meta }) => {
       const { projectId, role } = access;
       const find = async (id: string) => (await authorize(tx, session.userId, projectId, 'variable.read', id)).environment!;

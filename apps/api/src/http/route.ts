@@ -1,6 +1,6 @@
 import { type Request, type RequestHandler, type Response, Router } from 'express';
 import { z } from 'zod';
-import type { Action } from '@zenv/shared';
+import { type Action, isDemo } from '@zenv/shared';
 import type { Deps, RequestMeta } from '../deps.ts';
 import type { Prisma } from '../generated/prisma/client.ts';
 import { audit } from '../modules/audit/index.ts';
@@ -21,6 +21,8 @@ type Spec<Body, Params> = {
   response?: z.ZodType;
   status?: number;
   limits?: RequestHandler[];
+  /** La demo puede usar esta ruta aunque no sea GET: no cambia nada. */
+  demo?: true;
 };
 
 type Base<Body, Params> = { req: Request; res: Response; body: Body; params: Params; meta: RequestMeta };
@@ -34,18 +36,27 @@ type ProjectContext<Body, Params> = Base<Body, Params> & {
   afterCommit: (effect: () => void) => void;
 };
 
-/** Límite por usuario, para rutas con sesión. */
+/** Límite por usuario, para rutas con sesión. En la demo, por sesión: sus visitantes comparten usuario. */
 export const limitPerUser = (windowMs: number, limit: number) =>
-  limitRequests({ windowMs, limit, key: (_req, res) => (res.locals['session'] as Session).userId });
+  limitRequests({
+    windowMs,
+    limit,
+    key: (_req, res) => {
+      const { id, userId } = res.locals['session'] as Session;
+      return isDemo(userId) ? id : userId;
+    },
+  });
 
 const scopeParams = z.object({ p: z.uuid(), e: z.uuid().optional() });
 
 export type RouteInfo = { method: Method; path: string; access: string };
 
-const requestMeta = (req: Request, res: Response): RequestMeta => ({
-  ip: req.ip ?? null,
-  requestId: res.locals['requestId'],
-});
+function requestMeta(req: Request, res: Response): RequestMeta {
+  const session: Session | undefined = res.locals['session'];
+  // La auditoría de la demo la ven todos sus visitantes.
+  const ip = session && isDemo(session.userId) ? null : (req.ip ?? null);
+  return { ip, requestId: res.locals['requestId'] };
+}
 
 /** Única vía para declarar endpoints: obliga a elegir quién puede llamarlos. */
 export function createRoutes(deps: Deps) {
@@ -72,8 +83,12 @@ export function createRoutes(deps: Deps) {
     });
   }
 
-  const loadSession: RequestHandler = async (req, res, next) => {
-    res.locals['session'] = await authenticate(deps, req);
+  const loadSession = (spec: { method: Method; demo?: true }): RequestHandler => async (req, res, next) => {
+    const session = await authenticate(deps, req);
+    res.locals['session'] = session;
+    if (isDemo(session.userId) && spec.method !== 'get' && !spec.demo) {
+      throw new HttpError(403, 'DEMO_READ_ONLY', 'La demo es de solo lectura');
+    }
     next();
   };
 
@@ -88,7 +103,7 @@ export function createRoutes(deps: Deps) {
       spec: Spec<Body, Params> & { reauth?: boolean },
       handler: (ctx: Base<Body, Params> & { session: Session }) => Promise<unknown>,
     ) =>
-      register(spec, 'session', [loadSession], (ctx) => {
+      register(spec, 'session', [loadSession(spec)], (ctx) => {
         const session: Session = ctx.res.locals['session'];
         if (spec.reauth) requireRecentPassword(session);
         return handler({ ...ctx, session });
@@ -102,7 +117,7 @@ export function createRoutes(deps: Deps) {
       },
       handler: (ctx: ProjectContext<Body, Params>) => Promise<unknown>,
     ) =>
-      register(spec, spec.action, [loadSession], async (ctx) => {
+      register(spec, spec.action, [loadSession(spec)], async (ctx) => {
         const session: Session = ctx.res.locals['session'];
         const { p, e } = scopeParams.parse(ctx.req.params);
         const effects: (() => void)[] = [];

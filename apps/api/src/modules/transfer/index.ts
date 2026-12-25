@@ -66,7 +66,7 @@ export function transferRoutes({ config: { keyring } }: Deps, routes: Routes) {
   );
 
   routes.inProject(
-    { method: 'post', path: `${environmentPath}/export`, action: 'variable.reveal', reauth: 'protected', response: exportedSchema, limits },
+    { method: 'post', path: `${environmentPath}/export`, action: 'variable.reveal', reauth: 'protected', demo: true, response: exportedSchema, limits },
     ({ tx, access, session, meta }) =>
       withProjectCipher(tx, keyring, access.projectId, async (cipher) => {
         const { id: environmentId } = access.environment!;

@@ -142,7 +142,7 @@ test('T-PER-02 y T-ACC-01: cada ruta declara su acceso y las de proyecto ocultan
   const { id: e } = await s.db.environment.findFirstOrThrow({ where: { projectId: p } });
   const isPublic = s.routes.filter((r) => r.access === 'public').map((r) => r.path);
   expect(isPublic.toSorted()).toEqual([
-    '/auth/forgot-password', '/auth/login', '/auth/register', '/auth/resend-verification',
+    '/auth/demo', '/auth/forgot-password', '/auth/login', '/auth/register', '/auth/resend-verification',
     '/auth/reset-password', '/auth/verify-email', '/config',
   ]);
 

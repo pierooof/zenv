@@ -20,7 +20,7 @@
 Zenv sustituye los archivos `.env` que se pasan por chat. Es una aplicación web que instalas en tu servidor: guarda los secretos cifrados, decide quién puede leer cada entorno y anota quién leyó qué.
 
 > [!WARNING]
-> La demo es pública: no guardes en ella secretos reales. Zenv no ha pasado una auditoría de seguridad externa.
+> La demo es pública: no guardes en ella secretos reales. Con «Ver demo» la recorres sin cuenta, en modo de solo lectura. Zenv no ha pasado una auditoría de seguridad externa.
 
 ## Qué hace
 
@@ -128,6 +128,8 @@ pnpm dev
 ```
 
 Abre <http://localhost:5173> y crea una cuenta. El correo de confirmación llega a Mailpit, en <http://localhost:58025>.
+
+Para ver el botón «Ver demo», ejecuta `pnpm zenv demo seed` y pon `DEMO_LOGIN_ENABLED=true` en `.env`.
 
 Para instalarlo en un servidor, sigue el [manual de operación](docs/RUNBOOK.md).
 
