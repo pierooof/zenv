@@ -38,5 +38,6 @@ fi
 
 # La aplicación no debe conocer la contraseña de administración de la base de datos.
 unset PGHOST PGPORT PGUSER PGPASSWORD RESEND_API_KEY
-(while sleep 86400; do node apps/api/src/cli.ts maintenance || true; done) &
+# Al arrancar y luego cada día: con Serverless el contenedor puede no llegar a estar 24 h despierto.
+(while true; do node apps/api/src/cli.ts maintenance || true; sleep 86400; done) &
 exec su-exec 10001:10001 node apps/api/src/server.ts
